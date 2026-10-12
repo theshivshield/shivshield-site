@@ -12,6 +12,18 @@ These terms apply when you use shivshield.com or enrol in a ShivShield course. B
 - Batch dates marked "provisional" may move. We confirm the final date before you pay.
 - Your enrolment is personal. You may not share your class links, recordings, lab access or course materials with anyone else.
 
+## Your account
+
+- You need a ShivShield account to study online. Keep your password private and use an email address only you can read, because every sign-in sends a code to it.
+- An account is for one person. Sharing a sign-in, or streaming or downloading course material for someone else, is not allowed. Video links are tied to your account and we may suspend accounts that show signs of sharing.
+- You can delete your account at any time from Security and privacy. Deleting it ends access to your courses.
+
+## Self-paced courses
+
+- Self-paced access starts when your payment is confirmed and lasts for as long as we offer the course. If we ever retire a course, we will give at least 90 days' notice so you can finish it.
+- Module 1 of each course is free to preview with an account. Videos for some modules may be added after launch; the learning notes and labs cover the same topics in the meantime.
+- Students on a live batch also get the self-paced material for the same course.
+
 ## Payment
 
 - Prices are shown in Indian rupees for India and US dollars elsewhere. Payments are processed by Razorpay or Stripe.

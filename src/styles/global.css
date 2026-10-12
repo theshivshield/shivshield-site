@@ -215,11 +215,11 @@ p {
 }
 
 .grid-2 {
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
 }
 
 .grid-3 {
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
 }
 
 .grid-5 {
@@ -882,6 +882,7 @@ pre[class*='language-'],
 .meter-100 > span { width: 100%; }
 
 .status-dot {
+  flex: none;
   display: inline-block;
   width: 9px;
   height: 9px;
@@ -928,4 +929,11 @@ pre[class*='language-'],
 
 [hidden] {
   display: none !important;
+}
+
+@media (max-width: 760px) {
+  .prose table {
+    display: block;
+    overflow-x: auto;
+  }
 }

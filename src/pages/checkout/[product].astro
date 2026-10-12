@@ -63,7 +63,7 @@ const nextBatch = batches.find((b) => b.platform === platform.id);
               <div class="option">
                 <div>
                   <p class="opt-title">Pay in rupees <strong>{inr(product.priceInr)}</strong></p>
-                  <p class="small muted">UPI, Indian cards, netbanking, wallets and EMI through Razorpay. Prices include GST where it applies.</p>
+                  <p class="small muted">UPI, Indian cards, netbanking, wallets and EMI through Razorpay.</p>
                 </div>
                 <button class="btn btn-primary btn-block" id="rzp-pay" type="button" data-product={product.id} disabled={!rzp}>Pay {inr(product.priceInr)} securely</button>
                 {!rzp && <p class="small muted">Rupee payments are being switched on. Meanwhile, <a href="/book-demo">book a demo</a> and we will enrol you by bank transfer.</p>}

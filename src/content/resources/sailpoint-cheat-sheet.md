@@ -43,7 +43,7 @@ SailPoint has two main identity governance and administration (IGA) products. **
 6. **Access requests, certifications and SOD policies** govern access during employment.
 7. The **leaver** state disables accounts and removes access.
 
-In IIQ, the same outcomes come from lifecycle events (create, attribute change, leaver, manager transfer and rule-based) that launch workflows when Identity Refresh runs with event processing turned on.
+In IIQ, the same outcomes come from lifecycle events that launch workflows when Identity Refresh runs with event processing turned on. The event types include Create, Attribute Change, Manager Transfer, Native Change and Rule; there is no separate leaver type, so leavers are usually an Attribute Change or Rule event (or handled through Rapid Setup).
 
 ## Transforms quick reference (ISC)
 
@@ -124,7 +124,7 @@ In IIQ, the same outcomes come from lifecycle events (create, attribute change, 
 
 **ISC cloud rules** run in SailPoint's cloud and go through SailPoint's review before deployment. Common types: Attribute Generator (for create account profiles), Before Provisioning, Correlation, Manager Correlation, Identity Attribute and Generic (called from a transform).
 
-**ISC connector rules** run on the VA and you manage them through the API. Examples: Connector Before/After Create, Modify and Delete for AD and Entra connectors (PowerShell through IQService), JDBC Provision and JDBC BuildMap, Web Services Before and After Operation.
+**ISC connector rules** run on the VA and you manage them through the API. Examples: Connector Before/After Create, Modify and Delete for the Active Directory and Microsoft Entra ID (formerly Azure Active Directory) connectors (PowerShell run through IQService), BuildMap for delimited files, JDBC Provision and JDBC BuildMap, Web Services Before and After Operation. Connector rules skip the cloud rule review, so test them carefully in a non-production tenant.
 
 **IdentityIQ rules** you will see most: BuildMap, Correlation, Manager Correlation, ResourceObjectCustomization, Creation, Identity Attribute, Field Value (provisioning forms), Before and After Provisioning, PreIterate and PostIterate, Identity Selector, Validation, and rules inside workflow steps.
 

@@ -1,6 +1,6 @@
 ---
 title: "Identity security certifications guide: Idira, BeyondTrust, SailPoint, Okta and SC-300"
-description: "The vendor certifications for Idira (CyberArk), BeyondTrust, SailPoint, Okta and Microsoft SC-300: what each covers, who it suits and how to prepare without wasting time or money."
+description: "The vendor certifications for Idira (formerly CyberArk), BeyondTrust, SailPoint, Okta and Microsoft SC-300: what each covers, who it suits and how to prepare without wasting money."
 kind: "guide"
 platform: "general"
 updated: 2026-10-12
@@ -16,9 +16,9 @@ This guide covers the vendor certifications for the five platforms we teach, plu
 |---|---|---|---|
 | Idira (formerly CyberArk) | Defender, Sentry and Guardian levels across PAM, EPM, Access, Privilege Cloud and Secrets Manager | CyberArk Defender PAM | The vendor's certification page and its Pearson VUE page |
 | BeyondTrust | BeyondTrust Certified Administrator, one per product | The product you work with | BeyondTrust University |
-| SailPoint | Identity Security Administrator, Identity Security Engineer, IdentityIQ Associate, IdentityIQ Engineer, plus knowledge credentials | Administrator (ISC) or Associate (IdentityIQ) | SailPoint Identity University and community site |
+| SailPoint | Identity Security Administrator, Identity Security Engineer, IdentityIQ Associate, IdentityIQ Engineer, plus knowledge credentials | Identity Security Administrator or IdentityIQ Associate | SailPoint Identity University and community site |
 | Okta | Professional, Administrator, Consultant, Developer, Technical Architect, plus Workflows and Access Gateway specialties | Okta Certified Professional | Okta's certification pages |
-| Microsoft Entra ID | SC-300: Microsoft Certified: Identity and Access Administrator Associate | SC-300 | Microsoft Learn |
+| Microsoft Entra ID (formerly Azure Active Directory) | SC-300: Microsoft Certified: Identity and Access Administrator Associate | SC-300 | Microsoft Learn |
 
 ## Idira (formerly CyberArk)
 
@@ -75,14 +75,16 @@ SailPoint restructured its programme in recent years, so CVs and job listings st
 
 **Certifications**
 
-| Certification | Covers | Recommended experience |
+| Certification | Covers | Experience the programme page asks for |
 |---|---|---|
 | Identity Security Administrator | Day-to-day administration of SailPoint Identity Security Cloud (formerly IdentityNow) | At least six months of industry experience |
 | Identity Security Engineer | Implementing and extending Identity Security Cloud | One to three years |
-| IdentityIQ Associate | IdentityIQ foundations | Training path recommended |
+| IdentityIQ Associate | IdentityIQ foundations | None stated; training path recommended |
 | IdentityIQ Engineer | Installing, configuring and developing IdentityIQ | One to three years |
 
 **Knowledge credentials:** Identity Security Leader, Identity Security Professional and Identity Security Expert, earned by completing training paths rather than a proctored exam.
+
+**Recertification:** in February 2026 SailPoint launched a recertification programme that extends the Identity Security Administrator, Identity Security Engineer and IdentityIQ Engineer certifications for a further two years. Check Identity University for how renewal works.
 
 **Eligibility:** the programme page lists most certifications as available to current SailPoint customers and partners, with the Leader credential also open to prospects. If you are not at a customer or partner, check eligibility before you plan around a certification.
 
@@ -94,7 +96,7 @@ SailPoint restructured its programme in recent years, so CVs and job listings st
 
 Okta's certification page lists these at the time of writing:
 
-| Certification | Who it is for | Prerequisite |
+| Certification | Covers | Prerequisite |
 |---|---|---|
 | Okta Certified Professional | Core features: users, SSO, basic security configuration | None |
 | Okta Certified Administrator | Deeper user and group management, policies, troubleshooting | Professional |
@@ -105,11 +107,11 @@ Okta's certification page lists these at the time of writing:
 | Okta Certified Access Gateway (specialty) | Implementing Okta Access Gateway | None |
 | Auth0 Certified Developer | Implementing Auth0 for business and consumer apps | None |
 
-Exams are taken online with a remote proctor, using the proctoring provider's secure browser, and you need a webcam, microphone and a stable wired connection. Okta's page gives a first-attempt fee of USD 250 for most exams and USD 100 for a retake, with the Technical Architect board assessment priced separately. Certifications are valid for two years, and Okta offers maintenance exams to keep them current. Check the page for current prices in your region.
+Exams are taken online through ProctorU, using its secure browser, and you need a webcam, microphone and speakers, and a wired internet connection. Okta's page gives a first-attempt fee of USD 250 for most exams and USD 100 for a retake, with the Technical Architect board defence priced separately. Certifications are valid for two years, and keeping one current means passing a maintenance exam, which has its own fee. Check the page for current prices and recertification rules before you book.
 
 **Who each suits:** start with Professional if you are new to Okta, then Administrator once you run an org day to day. Consultant suits implementation partners. Developer suits application developers, and Workflows is a useful specialty for anyone automating lifecycle tasks.
 
-**How to prepare:** Okta's free Integrator plan gives you an org to practise in. Configure SAML and OIDC apps, policies, authenticators, group rules and a SCIM test app until you can do them without notes. The [Okta cheat sheet](/resources/okta-cheat-sheet) covers the policy evaluation order, which comes up constantly.
+**How to prepare:** Okta's Integrator Free Plan gives you an org to practise in (see the [home lab guide](/resources/home-lab-guide)). Configure SAML and OIDC apps, policies, authenticators, group rules and a SCIM test app until you can do them without notes. The [Okta cheat sheet](/resources/okta-cheat-sheet) covers the policy evaluation order, which comes up constantly.
 
 ## Microsoft SC-300
 
@@ -159,4 +161,4 @@ Sites selling "real exam questions" breach the candidate agreements that every v
 - Plan where certification fits in your wider path with the [identity security career roadmap](/resources/identity-security-career-roadmap).
 - Set up somewhere to practise with the [home lab guide](/resources/home-lab-guide).
 - Read [CyberArk is now Idira](/articles/cyberark-is-now-idira) and [IdentityNow to Identity Security Cloud](/articles/identitynow-to-identity-security-cloud) to understand the renames you will see on exam pages.
-- Our courses include exam-focused revision alongside the labs: [Idira (formerly CyberArk)](/idira-cyberark-training), [BeyondTrust](/beyondtrust-training), [SailPoint](/sailpoint-training), [Okta](/okta-training) and [Microsoft Entra ID](/microsoft-entra-id-training). You can also [book a demo](/book-demo).
+- Each course page names the vendor exam the course prepares you for (you book and pay for the exam with the vendor): [Idira (formerly CyberArk)](/idira-cyberark-training), [BeyondTrust](/beyondtrust-training), [SailPoint](/sailpoint-training), [Okta](/okta-training) and [Microsoft Entra ID](/microsoft-entra-id-training). You can also [book a demo](/book-demo).

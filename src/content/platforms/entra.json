@@ -62,7 +62,7 @@
     "Basic Windows Server and Active Directory knowledge",
     "Some Microsoft 365 or Azure admin experience helps"
   ],
-  "labSetup": "You use a Microsoft 365 developer or trial tenant plus our lab Active Directory. Your laptop needs a browser.",
+  "labSetup": "You use a Microsoft Entra trial tenant (or a Microsoft 365 developer sandbox if you are eligible) plus our lab Active Directory. Your laptop needs a browser.",
   "curriculum": [
     {
       "title": "Entra ID fundamentals",

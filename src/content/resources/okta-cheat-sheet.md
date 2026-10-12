@@ -16,12 +16,12 @@ A quick reference for Okta Workforce Identity administrators and engineers. Most
 | Groups | Okta groups, directory-sourced groups and app-sourced groups. Group rules add users automatically based on profile attributes |
 | Applications | App integrations from the Okta Integration Network (OIN) or your own: SAML, OIDC, SWA and bookmark apps |
 | Profile Editor | The schema for Okta and app user profiles, and the attribute mappings between them |
-| Directory integrations | The AD agent and LDAP agent, plus HR sources as profile masters |
+| Directory integrations | The AD agent and LDAP agent, plus HR sources as profile sources (formerly profile masters) |
 | Authenticators | Password, Okta Verify, FIDO2 (WebAuthn), email, phone and others |
 | Policies | Rules for sign-in, app access, passwords, authenticator enrolment and more (see below) |
-| Network zones | IP zones and dynamic zones (for example by location or network type) used in policy conditions |
+| Network zones | IP zones and dynamic zones (for example by location, ASN or proxy type) used in policy conditions |
 | Authorization servers | The org authorization server, and custom authorization servers (including one called `default`) for your own APIs |
-| Admin roles | Built-in roles such as Super Administrator, Org Administrator and App Administrator, plus custom roles with resource sets |
+| Admin roles | Built-in roles such as Super Administrator, Organization Administrator and Application Administrator, plus custom roles with resource sets |
 | Hooks | Event hooks (asynchronous notifications) and inline hooks (synchronous calls that change a process) |
 | Workflows | No-code automation for identity tasks |
 
@@ -36,13 +36,12 @@ A quick reference for Okta Workforce Identity administrators and engineers. Most
 
 **How policies and rules are chosen**
 
-- Policies of each type are checked in priority order. If a policy's conditions do not match, Okta moves to the next one.
-- Inside a matching policy, rules are checked in priority order. The first rule whose conditions all match is applied.
-- If no rule matches, evaluation moves on to the next policy.
-- Every policy type has a default policy that cannot be deleted and is always last. Its default rule is always the last rule.
-- Policies with no rules are skipped.
+- Group-based policies (global session, password, authenticator enrollment) are checked in priority order. If a policy's conditions do not match the user, Okta moves to the next one.
+- Inside a matching policy, rules are checked in priority order. The first rule whose conditions all match is applied. If no rule matches, evaluation moves on to the next policy.
+- The default policy cannot be deleted and is always last, and its default rule is always the last rule, so something always applies.
+- A policy needs at least one rule before it is applied.
+- App sign-in policies work differently: they are not ranked against each other. Each app has exactly one, several apps can share it, and its rules are checked in priority order.
 - Put the most restrictive rules at the top.
-- Each app has one app sign-in policy; several apps can share the same policy.
 
 | Policy type | Controls | Applies to |
 |---|---|---|

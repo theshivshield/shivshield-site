@@ -1,5 +1,5 @@
 ---
-title: "Idira (CyberArk) PAM cheat sheet: components, ports, admin tasks and fixes"
+title: "Idira (formerly CyberArk) PAM cheat sheet: components, ports, admin tasks and fixes"
 description: "Quick reference for Idira (formerly CyberArk) PAM: what each component does, default communication flows, where to do key admin tasks, log files and first checks for common errors."
 kind: "cheat-sheet"
 platform: "idira"
@@ -22,7 +22,7 @@ The defaults below are for a typical self-hosted deployment. Versions differ, so
 | PTA (Privileged Threat Analytics) | Detects suspicious use of privileged accounts and can trigger rotation | Linux appliance or SaaS |
 | PrivateArk Client | Older Windows client for Vault administration: users, Master logon, some Vault settings | Admin workstation or Vault server |
 | DR Vault and Vault cluster | Disaster recovery at a second site; local high availability | Windows servers |
-| Credential Provider and CCP | Give applications credentials without hard-coding them | Application server, or a web service (CCP) |
+| Credential Provider and Central Credential Provider (CCP) | Give applications credentials without hard-coding them | Agent on the application server, or a web service (CCP) |
 | Conjur (Secrets Manager) | Secrets for DevOps, containers and pipelines | Linux, containers or SaaS |
 | EPM (Endpoint Privilege Manager) | Removes local admin rights and controls elevation on endpoints | SaaS console with endpoint agents |
 
@@ -57,7 +57,7 @@ The Vault manages its own Windows firewall and allows only what it needs. If you
 | PVWA | PVWAAppUser and PVWAGWUser | `AppUser.ini` and `GWUser.ini` |
 | PSM | PSMApp_&lt;host&gt; and PSMGw_&lt;host&gt; | `psmapp.cred` and `psmgw.cred` |
 
-PSM also uses two local Windows users on the PSM server, PSMConnect and PSMAdminConnect, to open sessions. They are not Vault users, but if they are locked or their passwords expire, every PSM session fails.
+PSM also relies on two Windows users, PSMConnect and PSMAdminConnect (local users on the PSM server by default, or domain users in some deployments). PSMConnect opens every user session and PSMAdminConnect is used to monitor live sessions. They are not Vault users. If PSMConnect is locked or its password expires, every PSM session fails; if PSMAdminConnect fails, live monitoring stops working.
 
 When a credential file and the Vault password fall out of step, the component cannot log on. The usual fix: reset the user's password in the Vault, recreate the file, restart the service.
 
@@ -65,6 +65,8 @@ When a credential file and the Vault password fall out of step, the component ca
 # Run from the component folder that contains CreateCredFile.exe.
 # Newer versions add hardening options (for example /EntropyFile, /DPAPIMachineProtection,
 # /AppType, /Hostname). Check the options for your version before running it.
+# Give only the file name (.\CreateCredFile.exe user.ini) to be prompted instead,
+# which keeps the password out of your shell history.
 .\CreateCredFile.exe user.ini Password /Username PasswordManager /Password <new-password>
 ```
 
@@ -91,7 +93,7 @@ When a credential file and the Vault password fall out of step, the component ca
 
 - **Server key:** needed every time the Vault service starts. Kept on the Vault server or, better, in a hardware security module (HSM).
 - **Recovery public key:** stays on the Vault server.
-- **Recovery private key (the Master key):** kept offline. Needed only to log on as the Master user or for emergency recovery.
+- **Recovery private key:** kept offline on the Master CD or equivalent secure media, never on the Vault server. Needed only to log on as the Master user or for emergency recovery.
 - **`DBParm.ini`:** the main Vault parameter file, including key locations and firewall exceptions.
 - **The DR Vault is not a backup.** Deletions and corruption replicate too. Keep PAReplicate backups and test a restore.
 
@@ -117,7 +119,7 @@ Do not forget the Windows event logs on each server, especially for service star
 | Vault service will not start | Is the Server key reachable (path or HSM)? Disk space? Licence valid? Read `ITALog.log` |
 | CPM cannot change a Windows password | Network path from CPM (445, 135, RPC), account locked or disabled, target password policy stricter than the platform's rules, reconcile account configured |
 | Verify fails after a manual change | Reconcile the account, then find out who changed it outside the Vault and why |
-| PSM fails for every user | PSM service, PSMConnect and PSMAdminConnect (locked or expired?), Remote Desktop licensing, PSM to Vault connectivity |
+| PSM fails for every user | PSM service, PSMConnect (locked or password expired?), Remote Desktop Services licensing, PSM to Vault connectivity |
 | PSM fails for one target | Network path from PSM to the target, the platform's connection component, valid credentials, NLA or TLS settings on the target |
 | A new connection component is blocked on PSM | AppLocker: add the executable to `PSMConfigureAppLocker.xml` and rerun `PSMConfigureAppLocker.ps1` |
 | LDAP users cannot log on to PVWA | Bind account password, LDAPS certificate trust, directory mapping, user not in a mapped group |

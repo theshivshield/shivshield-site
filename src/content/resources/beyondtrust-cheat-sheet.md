@@ -66,11 +66,13 @@ Menus and defaults move between releases, and the cloud and on-premises editions
 
 **Request lifecycle:** request, approval (or auto-approval), check out the password or launch a session, check in (release), password change after release if configured.
 
-**Session proxy defaults (on-premises documentation):** RDP on port 4489 and SSH on port 4422. Users can connect with their own RDP or SSH client using Direct Connect, where the user name combines the requester, the target account and the system, for example:
+**Session proxy defaults:** RDP on port 4489 and SSH on port 4422. Users can also connect with their own clients using Direct Connect. For SSH, the user name combines the requester, the target account and the system, for example (domain accounts in UPN form; other account types use a different delimiter format, so check the documentation):
 
 ```text
 <requester>+<account@domain>+<system>@<password-safe-host>
 ```
+
+For RDP, Direct Connect uses an RDP file that the user downloads for each account and system.
 
 **Password Safe Cloud** runs the console as SaaS. On-premises work, such as discovery, password changes and session proxying inside your network, goes through Resource Brokers that you deploy.
 
@@ -114,7 +116,7 @@ curl -s -b ps.cookie -X POST "$BASE/Auth/Signout"
 - Start from the QuickStart policy template. Its High, Medium and Low Flex workstyles give you a sensible structure for different user groups.
 - Within a workstyle, the first matching rule wins, so put specific rules above general ones.
 - Prefer publisher matching for signed software. Hash rules break when the vendor ships an update.
-- Run in audit (passive) mode first, review what users actually elevate, then tighten.
+- Start with rules that allow and audit rather than block, review what users actually elevate, then tighten.
 - Policy can be managed from the EPM SaaS console, BeyondInsight, Group Policy or Trellix (McAfee) ePO, depending on how your organisation deployed it.
 
 ## EPM for Unix and Linux quick reference
@@ -144,7 +146,7 @@ Daemon ports are configurable, so read them from your installation's settings ra
 | Access Console | The desktop or web console engineers use to start sessions |
 | Jump Client | An agent installed on a target for persistent, on-demand access |
 | Jumpoint | An agent on one host in a network that reaches agentless targets there |
-| Jump Item | A saved target: Jump Client, Remote RDP, Remote VNC, Shell Jump, Protocol Tunnel Jump, Web Jump, Local Jump |
+| Jump Item | A saved target: Jump Client, Local Jump, Remote Jump, Remote RDP, Remote VNC, Shell Jump, Protocol Tunnel Jump, Web Jump |
 | Jump Group | Groups Jump Items. Users and vendors get access through Jump Group membership |
 | Vault | PRA's credential store. Injects credentials into sessions without revealing them |
 | Vendor onboarding | Lets vendors request accounts, with approval by an internal sponsor |

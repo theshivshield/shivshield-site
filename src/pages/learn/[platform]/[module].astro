@@ -49,7 +49,7 @@ const state = (m: number) => {
 };
 const total = platform.curriculum.length;
 const mins = (s: number | null) => (s ? `${Math.max(1, Math.round(s / 60))} min` : '');
-const kb = (b: number) => (b > 1024 * 1024 ? `${(b / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
+const kb = (b: number) => (b >= 1024 * 1024 ? `${(b / 1024 / 1024).toFixed(1)} MB` : b >= 1024 ? `${Math.round(b / 1024)} KB` : `${b} bytes`);
 ---
 <Base title={`Module ${n}: ${mod.title}`} noindex user={user} quiet>
   <div class="portal learn">
@@ -206,5 +206,5 @@ const kb = (b: number) => (b > 1024 * 1024 ? `${(b / 1024 / 1024).toFixed(1)} MB
   .locked { border-color: var(--teal-500); }
   .pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; }
   .main .prose { max-width: none; }
-  @media (max-width: 900px) { .learn-grid { grid-template-columns: 1fr; } .side { position: static; max-height: none; } }
+  @media (max-width: 900px) { .learn-grid { grid-template-columns: minmax(0, 1fr); } .side { position: static; max-height: none; order: 2; } }
 </style>

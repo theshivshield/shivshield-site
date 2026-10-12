@@ -29,11 +29,11 @@ Licensing changes over time. Check Microsoft's current comparison page before yo
 |---|---|---|
 | What you install | A full sync server on Windows Server with its own database | Lightweight provisioning agents; configuration lives in the cloud |
 | High availability | A second server in staging mode | Several active agents |
-| Disconnected AD forests | Possible but complex | Supported |
+| Disconnected AD forests | Not supported: the sync server needs network access to every forest | Supported |
 | Default sync interval | Every 30 minutes | Every two minutes |
 | Choose it when | You need features or customisation Cloud Sync does not offer | Starting fresh, simpler topologies, mergers and acquisitions |
 
-Microsoft publishes a feature comparison between the two. Check it against your requirements, such as writeback options and custom sync rules, before you choose.
+Microsoft now develops new sync features mainly on Cloud Sync and describes it as the recommended path for most organisations. It also publishes a feature comparison between the two: check it against your requirements, such as writeback options and custom sync rules, before you choose.
 
 **Sign-in methods**
 
@@ -63,7 +63,7 @@ Set-ADSyncScheduler -SyncCycleEnabled $true      # resume
 | Target resources | Cloud apps, user actions (register security information, register or join devices), authentication contexts |
 | Network | Named locations, trusted IP ranges, countries |
 | Conditions | User risk, sign-in risk, insider risk, device platforms, client apps, filter for devices, authentication flows |
-| Grant | Block, or require: MFA, an authentication strength, a compliant device, a Microsoft Entra hybrid joined device, an approved client app, an app protection policy, a password change, terms of use. Choose "all" or "one" of the selected controls |
+| Grant | Block, or require: MFA, an authentication strength, a compliant device, a Microsoft Entra hybrid joined device, an app protection policy, a password change, terms of use. Choose "all" or "one" of the selected controls. The older "approved client app" control is retired: policies that use it became read-only on 30 June 2026, so use "app protection policy" instead |
 | Session | App enforced restrictions, Conditional Access App Control, sign-in frequency, persistent browser session, continuous access evaluation, disable resilience defaults |
 
 **How evaluation works:** this is not first-match. Every policy that applies to a sign-in is enforced together. A block in any policy wins, and the grant requirements of all applying policies must be met.
@@ -93,7 +93,7 @@ Create new policies in **report-only** mode, use the **What If** tool, and read 
 | Alerts | For example, too many Global Administrators or roles assigned outside PIM |
 | Audit | Activation history with who, when and why |
 
-Configure it in the Privileged Identity Management area of the Microsoft Entra admin centre. Start with Global Administrator, Privileged Role Administrator and other high-impact roles, and keep the break-glass accounts permanently active.
+Configure it in the Privileged Identity Management area of the Microsoft Entra admin center. Start with Global Administrator, Privileged Role Administrator and other high-impact roles, and keep the break-glass accounts permanently active.
 
 ## Identity governance
 

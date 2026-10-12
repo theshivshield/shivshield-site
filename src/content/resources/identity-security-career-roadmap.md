@@ -27,7 +27,7 @@ If these feel blurred, read [PAM, IGA and access management explained](/articles
 | IAM analyst or administrator | Access requests, account issues, joiner and leaver tasks, basic reports | Entra ID, Okta, AD, IGA consoles | Service desk, AD administration |
 | Access management (SSO) engineer | Onboard apps to SSO, design MFA and Conditional Access, troubleshoot sign-in | Okta, Entra ID | Microsoft 365 or web application support |
 | PAM engineer | Install and run the vault, onboard privileged accounts, session recording, rotation failures | Idira, BeyondTrust | Windows, Linux or infrastructure administration |
-| IGA engineer or developer | Connect sources, build identity lifecycles, roles, certifications and custom logic | SailPoint ISC and IdentityIQ | Developers, AD administrators with scripting skills |
+| IGA engineer or developer | Connect sources, build identity lifecycles, roles, certifications and custom logic | SailPoint Identity Security Cloud (formerly IdentityNow) and IdentityIQ | Developers, AD administrators with scripting skills |
 | CIAM engineer | Sign-up and sign-in for customers, social login, APIs | Auth0 (part of Okta), Microsoft Entra External ID | Web and mobile developers |
 | Access governance analyst | Run access reviews, separation of duties checks and audit evidence | IGA platforms, spreadsheets, GRC tools | Audit, risk or compliance |
 | Identity security analyst | Investigate identity-based attacks and risky sign-ins | Entra ID Protection, Okta System Log, SIEM, PAM threat analytics | Security operations |
@@ -119,11 +119,11 @@ Employers want evidence that you can do the work. If your current title does not
 
 | Project | Shows |
 |---|---|
-| AD domain synced to a free Entra tenant, with Conditional Access designed in report-only mode | Hybrid identity and policy design |
+| AD domain synced to a free Entra tenant, with Conditional Access policies designed in report-only mode during a P1 or P2 trial (Conditional Access is not in Entra ID Free) | Hybrid identity and policy design |
 | Three apps connected to Okta with SAML and OIDC, plus a SCIM test app | SSO and provisioning |
 | A PAM lab that rotates a Windows local admin password and records an RDP session | Core PAM operations |
 | A set of transforms that build a username and lifecycle state from fake HR data | IGA logic |
-| An Okta Workflows leaver process that notifies the manager and removes access | Automation |
+| An Okta Workflows leaver process that notifies the manager and removes access (the free Integrator plan allows a small number of flows) | Automation |
 
 **Respect confidentiality.** Never publish your employer's configuration, host names, screenshots with real names or anything covered by an NDA. Rebuild it in your lab with made-up data instead.
 

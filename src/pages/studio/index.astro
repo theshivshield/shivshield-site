@@ -20,15 +20,15 @@ const [outline, assets] = await Promise.all([
   env.DB.prepare('SELECT * FROM assets WHERE platform = ?1 ORDER BY module, sort, created_at').bind(platform.id)
     .all<{ id: string; module: number; kind: string; title: string; filename: string | null; size: number | null; status: string; duration_seconds: number | null; created_at: string }>(),
 ]);
-const setup = [
-  { label: 'Email codes (Resend)', ok: !!env.RESEND_API_KEY || env.DEV_LOG_EMAILS === 'true' },
+const setup: { label: string; ok: boolean; note?: string }[] = [
+  { label: 'Email codes (Resend)', ok: !!(env.RESEND_API_KEY && env.EMAIL_FROM), note: env.DEV_LOG_EMAILS === 'true' && !env.RESEND_API_KEY ? 'printed to the log (development only)' : '' },
   { label: 'Video storage (Cloudflare Stream)', ok: streamReady(env) },
   { label: 'Document storage (Cloudflare R2)', ok: !!env.FILES },
   { label: 'Rupee payments (Razorpay)', ok: razorpayReady(env) && !!env.RAZORPAY_WEBHOOK_SECRET },
   { label: 'Dollar payments (Stripe)', ok: stripeReady(env) && !!env.STRIPE_WEBHOOK_SECRET },
 ];
 const accept = Object.keys(DOCUMENT_TYPES).map((e) => '.' + e).join(',');
-const size = (b: number | null) => (!b ? '' : b > 1024 ** 3 ? `${(b / 1024 ** 3).toFixed(1)} GB` : b > 1024 ** 2 ? `${(b / 1024 ** 2).toFixed(1)} MB` : `${Math.round(b / 1024)} KB`);
+const size = (b: number | null) => (!b ? '' : b >= 1024 ** 3 ? `${(b / 1024 ** 3).toFixed(1)} GB` : b >= 1024 ** 2 ? `${(b / 1024 ** 2).toFixed(1)} MB` : b >= 1024 ? `${Math.round(b / 1024)} KB` : `${b} bytes`);
 const statusText: Record<string, string> = { uploading: 'Uploading', processing: 'Processing', ready: 'Live', failed: 'Failed' };
 ---
 <Base title="Studio" noindex user={user} quiet>
@@ -47,7 +47,7 @@ const statusText: Record<string, string> = { uploading: 'Uploading', processing:
       <section class="card setup">
         <h2 class="h-sm">Setup</h2>
         <ul class="setup-list">
-          {setup.map((s) => <li><span class={`status-dot ${s.ok ? 'done' : 'half'}`}></span>{s.label}: {s.ok ? 'connected' : 'not connected yet'}</li>)}
+          {setup.map((s) => <li><span class={`status-dot ${s.ok ? 'done' : 'half'}`}></span>{s.label}: {s.ok ? 'connected' : s.note || 'not connected yet'}</li>)}
         </ul>
       </section>
 
@@ -87,14 +87,14 @@ const statusText: Record<string, string> = { uploading: 'Uploading', processing:
                       </td>
                       <td><span class={`status-dot ${a.status === 'ready' ? 'done' : a.status === 'failed' ? '' : 'half'}`}></span>{statusText[a.status]}</td>
                       <td class="small">{size(a.size)}</td>
-                      <td class="actions">
+                      <td><div class="actions">
                         {a.kind === 'video' && a.status !== 'ready' && (
                           <form method="post" action="/api/studio/asset"><input type="hidden" name="id" value={a.id} /><input type="hidden" name="action" value="refresh" /><button class="btn btn-ghost btn-sm" type="submit">Check status</button></form>
                         )}
                         {a.kind === 'document' && <a class="btn btn-ghost btn-sm" href={`/api/files/${a.id}`}>Download</a>}
                         <form method="post" action="/api/studio/asset"><input type="hidden" name="id" value={a.id} /><input type="hidden" name="action" value="move" /><input type="hidden" name="dir" value="up" /><button class="btn btn-ghost btn-sm" type="submit" aria-label="Move up">Up</button></form>
                         <form method="post" action="/api/studio/asset" data-confirm="Delete this file for every student? This cannot be undone."><input type="hidden" name="id" value={a.id} /><input type="hidden" name="action" value="delete" /><button class="btn btn-ghost btn-sm" type="submit">Delete</button></form>
-                      </td>
+                      </div></td>
                     </tr>
                   ))}
                 </tbody>

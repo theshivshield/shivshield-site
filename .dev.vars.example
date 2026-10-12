@@ -1,0 +1,9 @@
+# Copy to .dev.vars for local development. Never use these values in production.
+TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
+IP_HASH_SALT=local-dev-salt
+AUTH_SECRET=local-dev-auth-secret-change-me-0123456789abcdef
+PASSWORD_PEPPER=local-dev-pepper-change-me-0123456789abcdef
+ADMIN_EMAILS=admin@example.com
+DEV_LOG_EMAILS=true
+RAZORPAY_WEBHOOK_SECRET=local-razorpay-webhook-secret
+STRIPE_WEBHOOK_SECRET=whsec_local_stripe_secret

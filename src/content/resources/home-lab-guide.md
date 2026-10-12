@@ -15,7 +15,7 @@ This guide shows how to build a useful lab on a budget, using either a computer 
 A good identity lab has three layers:
 
 1. **An on-premises directory:** a Windows Active Directory (AD) domain with users, groups, service accounts and a couple of servers. Almost every identity platform connects to AD.
-2. **A cloud identity provider:** a free Okta org and a Microsoft Entra tenant, so you can practise SSO, MFA, provisioning and hybrid sync.
+2. **A cloud identity provider:** a free Okta org and a Microsoft Entra ID (formerly Azure Active Directory) tenant, so you can practise SSO, MFA, provisioning and hybrid sync.
 3. **Targets and tools:** Windows and Linux servers that a PAM tool can manage, and apps you can connect to SSO.
 
 Start with the first two. Add the third as you pick a platform to specialise in.
@@ -115,7 +115,7 @@ New-ADUser -Name "svc_sql" -SamAccountName "svc_sql" -Path "OU=Service Accounts,
 
 ### Okta
 
-Okta stopped creating new Developer Edition orgs in May 2025 and replaced them with the **Integrator Free Plan**, which you sign up for on the Okta developer site. Okta describes it as being for development and testing, not production use, and lists what it includes in its org defaults documentation.
+Okta stopped creating new Developer Edition orgs in May 2025 and replaced them with the **Integrator Free Plan**, which you sign up for on the Okta developer site. Okta describes it as being for development and testing, not production use, and lists what it includes in its org defaults documentation. At the time of writing, that page lists SSO, Universal Directory, adaptive MFA, Lifecycle Management, API Access Management and Workflows, with tight limits, such as 10 active users and a cap of five on Workflows. Check the page for the current limits.
 
 Use it to practise:
 
@@ -124,7 +124,7 @@ Use it to practise:
 - Group rules, Profile Editor and attribute mappings.
 - SCIM provisioning to a test SCIM app.
 
-Check which features the plan includes before you rely on one, for example directory agents or Workflows.
+Because of the user cap, import only a small OU of test users if you connect your lab AD, and check the documentation before you rely on a feature the page does not list, such as the directory agents.
 
 ### Microsoft Entra ID
 
@@ -136,7 +136,7 @@ If you do not qualify, you can still build a useful Entra lab:
 - Entra ID Free covers users and groups, app registrations, enterprise apps with SSO, security defaults, and sync from your lab AD with Entra Connect Sync or Cloud Sync.
 - Conditional Access needs Entra ID P1, and PIM and Identity Protection need P2. Look in the admin centre for current trial offers, and plan your practice so that you use a trial's time well.
 
-### Idira, BeyondTrust and SailPoint
+### Idira (formerly CyberArk), BeyondTrust and SailPoint
 
 PAM and IGA platforms are licensed enterprise software, and vendor trials, where offered, are usually aimed at organisations rather than individuals. Realistic routes to hands-on time are your employer's non-production environment (with permission), a partner sandbox, or a training provider's lab.
 
@@ -193,4 +193,4 @@ After that, add one thing each week: a Linux target, a SCIM test app, Conditiona
 - Use the lab to work through the cheat sheets: [Idira](/resources/idira-cheat-sheet), [BeyondTrust](/resources/beyondtrust-cheat-sheet), [SailPoint](/resources/sailpoint-cheat-sheet), [Okta](/resources/okta-cheat-sheet) and [Entra ID](/resources/entra-id-cheat-sheet).
 - Turn your lab work into portfolio pieces, as described in the [identity security career roadmap](/resources/identity-security-career-roadmap).
 - Read [Azure AD is now Entra ID](/articles/azure-ad-is-now-entra-id) before you start the hybrid sync work.
-- If you want a ready-built cloud lab for PAM or IGA, our courses include one: see [Idira (formerly CyberArk)](/idira-cyberark-training), [BeyondTrust](/beyondtrust-training), [SailPoint](/sailpoint-training), [Okta](/okta-training) and [Microsoft Entra ID](/microsoft-entra-id-training), or [book a demo](/book-demo).
+- If you want a ready-built lab for PAM or IGA, the [Idira (formerly CyberArk)](/idira-cyberark-training) and [BeyondTrust](/beyondtrust-training) courses include a cloud lab and the [SailPoint](/sailpoint-training) course provides lab tenants. The [Okta](/okta-training) and [Microsoft Entra ID](/microsoft-entra-id-training) courses pair your own tenant with our lab Active Directory. You can also [book a demo](/book-demo).

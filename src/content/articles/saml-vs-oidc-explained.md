@@ -2,7 +2,7 @@
 title: "SAML vs OIDC: how single sign-on actually works, with Okta and Entra examples"
 description: "How SAML 2.0 and OpenID Connect deliver single sign-on, where they differ, and how to configure and troubleshoot each in Okta and Microsoft Entra ID."
 date: 2026-09-26
-platform: "okta"
+platform: "general"
 author: "ShivShield"
 tags: ["sso", "saml", "oidc", "okta", "entra-id"]
 draft: false

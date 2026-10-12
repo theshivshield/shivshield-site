@@ -87,6 +87,9 @@ def register(s, email, name):
     return r, code_for(email, mark)
 
 
+# Start from clean rate-limit counters so repeated local runs do not trip them.
+d1('DELETE FROM rate_limits')
+
 print('Public pages')
 for path in ['/', '/courses', '/resources', '/articles', '/articles/cyberark-is-now-idira', '/resources/idira-interview-questions', '/idira-cyberark-training', '/privacy-policy']:
     r = requests.get(BASE + path)

@@ -36,7 +36,7 @@ const visibleOrders = orders.results.filter((o) => o.status !== 'created' || o.i
 const statusLabel: Record<string, string> = { created: 'Confirming', paid: 'Paid', failed: 'Not completed', refunded: 'Refunded' };
 const firstName = user.name.split(' ')[0];
 ---
-<Base title="My learning" noindex user={user}>
+<Base title="My learning" noindex user={user} quiet>
   <div class="portal">
     <div class="container">
       <div class="portal-head">
@@ -72,8 +72,10 @@ const firstName = user.name.split(' ')[0];
                 <h3>{p.name}</h3>
                 <div class={`meter meter-${pct}`} role="progressbar" aria-valuenow={pct} aria-valuemin="0" aria-valuemax="100" aria-label={`${pct}% complete`}><span></span></div>
                 <p class="small muted">{pct}% complete · {p.curriculum.length} modules</p>
-                <a class="btn btn-primary btn-sm" href={`/learn/${p.id}/${n}`}>{pct === 0 ? 'Start module 1' : `Continue with module ${n}`}</a>
-                <a class="btn btn-ghost btn-sm" href={`/learn/${p.id}`}>Course outline</a>
+                <div class="btn-row">
+                  <a class="btn btn-primary btn-sm" href={`/learn/${p.id}/${n}`}>{pct === 0 ? 'Start module 1' : `Continue with module ${n}`}</a>
+                  <a class="btn btn-ghost btn-sm" href={`/learn/${p.id}`}>Course outline</a>
+                </div>
               </article>
             );
           })}
@@ -83,7 +85,7 @@ const firstName = user.name.split(' ')[0];
       {others.length > 0 && (
         <>
           <h2 class="h-sm">Try a free module</h2>
-          <div class="grid grid-3">
+          <div class="grid free-grid">
             {others.map((p) => (
               <article class="card preview-card">
                 <h3>{p.short}</h3>
@@ -123,10 +125,11 @@ const firstName = user.name.split(' ')[0];
 </Base>
 <style>
   .h-sm { font-size: 1.3rem; margin: 28px 0 14px; }
+  .course-list { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
   .course-card { display: grid; gap: 10px; align-content: start; }
   .course-card h3 { margin: 0; }
   .course-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .course-card .btn { justify-self: start; }
+  .free-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
   .preview-card h3 { margin-bottom: 4px; }
   .empty { max-width: 640px; }
 </style>

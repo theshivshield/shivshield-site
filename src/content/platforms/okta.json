@@ -63,7 +63,7 @@
     "Understanding of how web sign-in works helps",
     "No prior Okta experience needed"
   ],
-  "labSetup": "You work in a free Okta developer org plus our lab Active Directory. Your laptop needs a browser.",
+  "labSetup": "You work in a free Okta Integrator Free Plan org (Okta's free org for development and testing) plus our lab Active Directory. Your laptop needs a browser.",
   "curriculum": [
     {
       "title": "Identity and access management basics",

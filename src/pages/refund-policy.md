@@ -15,8 +15,9 @@ We want you to be sure before you pay, which is why every live course starts wit
 
 ## Self-paced courses
 
-- **Full refund within 7 days of purchase**, as long as you have watched less than 25% of the course.
-- Interview Q&A packs and other downloadable guides are not refundable once downloaded, because they cannot be returned. If a file is faulty, we will replace it.
+- **Full refund within 7 days of purchase**, as long as you have completed less than 25% of the course. We go by the progress shown in your account and the files you have downloaded.
+- When a refund is made, access to the course ends.
+- If a lesson, lab or file is faulty, tell us and we will fix or replace it.
 
 ## Corporate training and consulting
 

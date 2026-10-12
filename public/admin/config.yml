@@ -12,10 +12,10 @@ display_url: https://shivshield.com
 locale: en
 
 collections:
-  - name: blog
-    label: Blog posts
-    label_singular: Blog post
-    folder: src/content/blog
+  - name: articles
+    label: Articles
+    label_singular: Article
+    folder: src/content/articles
     create: true
     slug: '{{slug}}'
     sortable_fields: [date, title]
@@ -23,14 +23,81 @@ collections:
       - { name: title, label: Title, widget: string }
       - { name: description, label: Summary (shown in Google, 20 to 200 characters), widget: text }
       - { name: date, label: Publish date, widget: datetime, time_format: false, date_format: 'YYYY-MM-DD' }
+      - { name: updated, label: Last updated (optional), widget: datetime, time_format: false, date_format: 'YYYY-MM-DD', required: false }
       - name: platform
         label: Platform
         widget: select
         options: [general, idira, beyondtrust, sailpoint, okta, entra]
         default: general
       - { name: author, label: Author, widget: string, default: ShivShield }
+      - { name: tags, label: Tags, widget: list, required: false }
       - { name: draft, label: Draft (hidden from the site), widget: boolean, default: true }
       - { name: body, label: Article, widget: markdown }
+
+  - name: resources
+    label: Free resources
+    label_singular: Resource
+    folder: src/content/resources
+    create: true
+    slug: '{{slug}}'
+    sortable_fields: [title, updated]
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: description, label: Summary (20 to 200 characters), widget: text }
+      - name: kind
+        label: Type
+        widget: select
+        options:
+          - { label: Interview questions, value: interview-questions }
+          - { label: Cheat sheet, value: cheat-sheet }
+          - { label: Career or lab guide, value: guide }
+          - { label: Glossary, value: glossary }
+      - name: platform
+        label: Platform
+        widget: select
+        options: [general, idira, beyondtrust, sailpoint, okta, entra]
+        default: general
+      - { name: updated, label: Last updated, widget: datetime, time_format: false, date_format: 'YYYY-MM-DD' }
+      - { name: draft, label: Draft (hidden from the site), widget: boolean, default: false }
+      - { name: body, label: Content, widget: markdown }
+
+  # Module notes and labs live in one file per module: src/content/lessons/<course>/<NN>.md
+  # Videos and downloads are uploaded in the Studio (shivshield.com/studio), not here.
+  - name: lessons
+    label: Module learning notes
+    label_singular: Learning notes
+    folder: src/content/lessons
+    path: '{{platform}}/{{slug}}'
+    create: false
+    delete: false
+    summary: '{{platform}} module {{module}}: {{title}}'
+    sortable_fields: [platform, module]
+    fields:
+      - { name: platform, label: Course, widget: select, options: [idira, beyondtrust, sailpoint, okta, entra] }
+      - { name: module, label: Module number, widget: number, value_type: int }
+      - { name: title, label: Module title (same as the course page), widget: string }
+      - { name: summary, label: One-sentence summary, widget: text }
+      - { name: objectives, label: Learning objectives, widget: list }
+      - { name: free, label: Free preview (module 1 only), widget: boolean, default: false }
+      - { name: body, label: Notes, widget: markdown }
+
+  - name: labs
+    label: Module practice labs
+    label_singular: Practice lab
+    folder: src/content/labs
+    path: '{{platform}}/{{slug}}'
+    create: false
+    delete: false
+    summary: '{{platform}} module {{module}}: {{title}}'
+    sortable_fields: [platform, module]
+    fields:
+      - { name: platform, label: Course, widget: select, options: [idira, beyondtrust, sailpoint, okta, entra] }
+      - { name: module, label: Module number, widget: number, value_type: int }
+      - { name: title, label: Lab title, widget: string }
+      - { name: summary, label: One-sentence summary, widget: text }
+      - { name: labMinutes, label: Time needed (minutes), widget: number, value_type: int }
+      - { name: environment, label: What students need, widget: list }
+      - { name: body, label: Lab steps, widget: markdown }
 
   - name: platforms
     label: Courses
@@ -160,7 +227,7 @@ collections:
           - { name: location, label: Location, widget: string }
           - { name: linkedin, label: LinkedIn company page, widget: string, required: false }
           - { name: youtube, label: YouTube channel, widget: string, required: false }
-          - { name: courseStoreUrl, label: Course platform URL (Graphy or Teachable), widget: string, required: false }
+          - { name: courseStoreUrl, label: External course platform URL (leave empty; courses run on this site), widget: string, required: false }
           - { name: legalName, label: Registered business name, widget: string }
           - { name: grievanceOfficer, label: Grievance contact name, widget: string }
           - { name: lastPolicyUpdate, label: Policies last updated, widget: datetime, time_format: false, date_format: 'YYYY-MM-DD' }

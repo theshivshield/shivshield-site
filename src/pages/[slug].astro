@@ -7,6 +7,8 @@ import CtaBand from '../components/CtaBand.astro';
 import PlatformCard from '../components/PlatformCard.astro';
 import { platforms, platformById, batches, site, whatsappLink, type Platform } from '../data/content';
 import { inr, usd, longDate } from '../data/format';
+import { courseOutline } from '../lib/courses';
+import { allResources } from '../lib/library';
 
 export function getStaticPaths() {
   return platforms.map((p) => ({ params: { slug: p.slug }, props: { platform: p } }));
@@ -15,7 +17,11 @@ export function getStaticPaths() {
 const { platform: p } = Astro.props as { platform: Platform };
 const next = batches.find((b) => b.platform === p.id);
 const related = p.related.map(platformById);
-const selfPacedHref = site.courseStoreUrl || `/book-demo?course=${p.id}`;
+const outline = await courseOutline(p.id);
+const resources = (await allResources()).filter((r) => r.data.platform === p.id);
+const interview = resources.find((r) => r.data.kind === 'interview-questions');
+const cheat = resources.find((r) => r.data.kind === 'cheat-sheet');
+const freeModule = `/register?next=${encodeURIComponent(`/learn/${p.id}/1`)}`;
 
 const schema = [
   {
@@ -97,9 +103,12 @@ const schema = [
           <p class="price">{inr(p.live.priceInr)} <small>/ {usd(p.live.priceUsd)}</small></p>
           <p class="small muted">Two instalments or EMI available</p>
           <ul class="check-list small">{p.live.includes.map((i) => <li>{i}</li>)}</ul>
-          <a class="btn btn-primary btn-block" href={`/book-demo?course=${p.id}${p.trainer === 'partner' ? '&waitlist=1' : ''}`}>
-            {p.trainer === 'partner' ? 'Join the waitlist' : 'Book a demo, then enrol'}
-          </a>
+          {p.trainer === 'partner'
+            ? <a class="btn btn-primary btn-block" href={`/book-demo?course=${p.id}&waitlist=1`}>Join the waitlist</a>
+            : <>
+                <a class="btn btn-primary btn-block" href={`/checkout/live-${p.id}`}>Enrol in the live batch</a>
+                <a class="sub-link" href={`/book-demo?course=${p.id}`}>Or book a free demo class first</a>
+              </>}
         </div>
         <div class="card format">
           <h3>Self-paced</h3>
@@ -107,7 +116,8 @@ const schema = [
           <p class="price">{inr(p.selfPaced.priceInr)} <small>/ {usd(p.selfPaced.priceUsd)}</small></p>
           <p class="small muted">Start today, learn at your own pace</p>
           <ul class="check-list small">{p.selfPaced.includes.map((i) => <li>{i}</li>)}</ul>
-          <a class="btn btn-secondary btn-block" href={selfPacedHref}>{site.courseStoreUrl ? 'Buy self-paced' : 'Get early access'}</a>
+          <a class="btn btn-secondary btn-block" href={`/checkout/selfpaced-${p.id}`}>Buy now and start today</a>
+          <a class="sub-link" href={freeModule}>Or try module 1 free</a>
         </div>
         <div class="card format">
           <h3>Corporate</h3>
@@ -123,10 +133,14 @@ const schema = [
           <a class="btn btn-secondary btn-block" href="/corporate#quote">Get a team quote</a>
         </div>
       </div>
-      <p class="entry small">
-        Just preparing for interviews? The <strong>{p.entry.title}</strong> is {inr(p.entry.priceInr)} / {usd(p.entry.priceUsd)}.
-        <a href={site.courseStoreUrl || `/book-demo?course=${p.id}`}>Get it here</a>.
-      </p>
+      {(interview || cheat) && (
+        <p class="entry small">
+          Just preparing for interviews? Start with our free
+          {interview && <> <a href={`/resources/${interview.id}`}>{p.short} interview questions</a></>}
+          {interview && cheat && ' and the'}
+          {cheat && <> <a href={`/resources/${cheat.id}`}>{p.short} cheat sheet</a></>}.
+        </p>
+      )}
     </div>
   </section>
 
@@ -142,16 +156,17 @@ const schema = [
       <div>
         <div class="section-head">
           <h2>Curriculum</h2>
-          <p>{p.curriculum.length} modules, {p.live.hours} hours. Every module ends with something you build in the lab.</p>
+          <p>{p.curriculum.length} modules, {p.live.hours} hours. Every module has a video lesson, learning notes, a practice lab and self-check questions, and ends with something you build.</p>
         </div>
         {p.curriculum.map((m, i) => (
           <details class="acc" open={i === 0}>
             <summary>
-              <span class="mod-num">Module {i + 1}</span> {m.title} <span class="mod-hours">{m.hours} hrs</span>
+              <span class="mod-num">Module {i + 1}</span> {m.title}{outline[i].free && <span class="free-tag">Free preview</span>} <span class="mod-hours">{m.hours} hrs</span>
             </summary>
             <div class="acc-body">
               <ul>{m.topics.map((t) => <li>{t}</li>)}</ul>
-              <p class="build"><strong>You build:</strong> {m.build}</p>
+              <p class="build"><strong>You build:</strong> {m.build}{outline[i].labMinutes && <span class="muted"> (lab: about {outline[i].labMinutes} minutes)</span>}</p>
+              {outline[i].free && <p class="small"><a href={freeModule}>Open this module free</a> with a ShivShield account.</p>}
             </div>
           </details>
         ))}
@@ -240,6 +255,8 @@ const schema = [
   .formats .format { display: flex; flex-direction: column; }
   .formats .tag { align-self: flex-start; margin-bottom: 8px; }
   .formats .format .btn { margin-top: auto; }
+  .formats .format .sub-link { text-align: center; font-size: 0.88rem; font-weight: 600; margin-top: -6px; }
+  .free-tag { display: inline-block; margin-left: 8px; font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--teal-50); color: var(--teal-600); vertical-align: middle; }
   .formats .featured { border: 2px solid var(--teal-500); }
   .price { margin: 10px 0 2px; }
   .entry { margin-top: 22px; color: var(--ink-soft); }

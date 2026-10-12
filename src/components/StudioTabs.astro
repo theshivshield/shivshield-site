@@ -1,0 +1,13 @@
+---
+interface Props { current: 'media' | 'students' }
+const { current } = Astro.props;
+const tabs = [
+  { id: 'media', href: '/studio', label: 'Course media' },
+  { id: 'students', href: '/studio/students', label: 'Students, orders and enquiries' },
+];
+---
+<nav class="tabs" aria-label="Studio">
+  {tabs.map((t) => <a href={t.href} aria-current={t.id === current ? 'page' : undefined}>{t.label}</a>)}
+  <a href="/admin/">Edit website content</a>
+  <a href="/account/security">My security</a>
+</nav>

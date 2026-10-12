@@ -1,4 +1,6 @@
 ---
+import '@fontsource-variable/plus-jakarta-sans';
+import '@fontsource/jetbrains-mono/400.css';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -10,9 +12,13 @@ interface Props {
   image?: string;
   schema?: object | object[];
   noindex?: boolean;
+  /** Passed by server-rendered pages so the header can show the signed-in state. */
+  user?: { name: string; role: string } | null;
+  /** Hides the floating WhatsApp button (course player, studio). */
+  quiet?: boolean;
 }
 
-const { title, description = site.description, image = '/og-image.png', schema, noindex = false } = Astro.props;
+const { title, description = site.description, image = '/og-image.png', schema, noindex = false, user, quiet = false } = Astro.props;
 const fullTitle = title.includes('ShivShield') ? title : `${title} | ShivShield`;
 const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '') || '/';
 const canonical = new URL(path, Astro.site).href;
@@ -63,13 +69,13 @@ const schemas = [orgSchema, ...(schema ? (Array.isArray(schema) ? schema : [sche
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <Header />
+    <Header user={user} />
     <main id="main">
       <slot />
     </main>
     <Footer />
 
-    <a
+    {!quiet && <a
       class="wa-float"
       href={whatsappLink('Hi ShivShield, I would like to know more about your identity security courses.')}
       aria-label={site.whatsapp ? 'Chat on WhatsApp' : 'Book a free demo'}
@@ -77,7 +83,7 @@ const schemas = [orgSchema, ...(schema ? (Array.isArray(schema) ? schema : [sche
       target={site.whatsapp ? '_blank' : undefined}
     >
       <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path fill="#fff" d="M16 3a13 13 0 0 0-11.3 19.4L3 29l6.8-1.8A13 13 0 1 0 16 3Zm0 23.7a10.7 10.7 0 0 1-5.5-1.5l-.4-.2-4 1 1.1-3.9-.3-.4A10.7 10.7 0 1 1 16 26.7Zm5.9-8c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1a8.8 8.8 0 0 1-4.4-3.8c-.3-.6.3-.5 1-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.4 6.4 0 0 0 1.3 3.3c.2.2 2.3 3.5 5.5 4.9 2 .9 2.8.9 3.8.8.6-.1 1.9-.8 2.2-1.5.3-.8.3-1.4.2-1.5l-.7-.4Z"/></svg>
-    </a>
+    </a>}
 
     <style>
       .skip { position: absolute; left: -9999px; top: 0; z-index: 100; background: var(--amber-500); color: var(--navy-900); padding: 10px 16px; font-weight: 700; }

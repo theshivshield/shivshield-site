@@ -18,12 +18,15 @@ Questions, requests and complaints about your data go to our grievance contact a
 |---|---|---|
 | Name, email, phone, course of interest, message, and for companies your company name and team size | When you book a demo, join a waitlist or contact us | To reply to your request and arrange the demo or call |
 | Enrolment details and payment confirmation | When you enrol | To give you access, issue invoices and meet tax law |
-| Learning platform account and progress | When you use our course platform | To deliver the course and your certificate |
+| Account details: name, email, a one-way hash of your password, sign-in codes, active sessions and the device type you sign in from | When you create an account or sign in | To run your account, keep it secure with two-step sign-in, and show you where you are signed in |
+| Course access, learning progress, downloads and video views | When you study | To deliver the course, track your progress and issue your certificate, and to stop course material being shared |
 | IP address, browser type, pages requested, and security events | Whenever you visit the site | To keep the site secure and meet CERT-In log retention rules |
 
 **We never see or store your card or bank details.** Payments are made on the secure pages of Razorpay (India) and Stripe (international), which are PCI DSS certified.
 
-We do not use advertising or tracking cookies. The site uses only strictly necessary cookies set by Cloudflare to block bots and attacks, and Cloudflare Web Analytics, which counts visits without cookies and without identifying you.
+We do not use advertising or tracking cookies. The site uses only strictly necessary cookies: a session cookie that keeps you signed in, a short-lived cookie used during the email code step, a cookie that tells the site you are signed in, and cookies Cloudflare sets to block bots and attacks. Cloudflare Web Analytics counts visits without cookies and without identifying you.
+
+When you choose a password, we check it against a public list of passwords exposed in data breaches. Only the first five characters of a one-way hash of the password are sent for this check, so the password itself never leaves our server.
 
 ## Why we use it and our legal basis
 
@@ -38,10 +41,9 @@ We send marketing emails or WhatsApp messages only if you have opted in, and eve
 
 We share personal data only with service providers that process it on our behalf, under contract, for the purposes above:
 
-- **Cloudflare** for website hosting, security and storing form submissions
-- **Our email provider** to send replies and confirmations
+- **Cloudflare** for website hosting, security, the bot check on forms, storing accounts and form submissions, and storing and streaming course videos and documents
+- **Resend**, our email provider, to send sign-in codes, receipts and replies
 - **Razorpay and Stripe** to take payments
-- **Our course platform** to deliver self-paced courses and certificates
 - **Zoom or Google Meet** for live classes
 
 We do not sell or rent personal data. We disclose data to authorities only when Indian law requires it.
@@ -51,7 +53,9 @@ Some of these providers store data outside India. Where we transfer data abroad,
 ## How long we keep it
 
 - Enquiries from people who do not enrol: 12 months after our last contact, then deleted.
-- Student records: for the length of your access to the course, and 3 years after it ends so we can verify certificates.
+- Student accounts and progress: while your account is open. If you delete your account, we remove your name, email, password and progress straight away.
+- Course access records: 3 years after access ends, so we can verify certificates.
+- Sign-in codes: 10 minutes. Sessions: 7 days of inactivity (12 hours for staff), and never more than 30 days.
 - Invoices and payment records: as long as Indian tax law requires, currently up to 8 years.
 - Security logs: 180 days, as required by CERT-In directions.
 
@@ -61,7 +65,7 @@ Under the DPDP Act you can ask us for a summary of the personal data we hold abo
 
 If you are in the EU or UK, you also have the rights to access, rectify, erase, restrict and port your data and to object to processing, and you can complain to your local data protection authority.
 
-To use any of these rights, email [info@shivshield.com](mailto:info@shivshield.com). We may ask you to confirm your identity first.
+If you have an account, you can download your data and delete your account yourself under **My learning > Security and privacy**. To use any other right, email [info@shivshield.com](mailto:info@shivshield.com). We may ask you to confirm your identity first.
 
 ## Children
 
@@ -69,7 +73,7 @@ Our courses are for adults. We do not knowingly collect data from anyone under 1
 
 ## How we protect your data
 
-The site is served only over HTTPS with modern encryption and strict browser security settings. Form submissions are checked for bots and stored in an access-controlled database. Admin access uses individual accounts with multi-factor authentication, and we give staff and providers the minimum access they need.
+The site is served only over HTTPS with modern encryption and strict browser security settings. Form submissions are checked for bots and stored in an access-controlled database. Every account signs in with a password and a code sent by email. Passwords are stored only as salted, slow one-way hashes. Course videos and documents sit in private storage and are only served to students with access, through links that expire. Admin access uses individual accounts with multi-factor authentication and shorter sessions, and we give staff and providers the minimum access they need. Security events are logged and kept for 180 days.
 
 If a personal data breach happens, we will inform the people affected and the Data Protection Board of India, and report the incident to CERT-In, as the law requires.
 

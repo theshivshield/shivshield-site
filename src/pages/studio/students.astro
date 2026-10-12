@@ -1,0 +1,158 @@
+---
+import Base from '../../layouts/Base.astro';
+import Alerts from '../../components/Alerts.astro';
+import StudioTabs from '../../components/StudioTabs.astro';
+import { platforms } from '../../data/content';
+import { findProduct, formatMinor } from '../../lib/courses';
+import type { OrderRow } from '../../lib/payments';
+
+export const prerender = false;
+
+const user = Astro.locals.user;
+if (!user) return Astro.redirect('/login?e=signin&next=/studio/students');
+if (user.role !== 'admin') return Astro.redirect('/account?e=forbidden');
+const db = Astro.locals.runtime.env.DB;
+
+const q = (Astro.url.searchParams.get('q') ?? '').trim().toLowerCase().slice(0, 200);
+const [students, orders, leads, totals] = await Promise.all([
+  (q
+    ? db.prepare("SELECT id, email, name, role, created_at, email_verified_at FROM users WHERE deleted_at IS NULL AND (email LIKE ?1 ESCAPE '\\' OR lower(name) LIKE ?1 ESCAPE '\\') ORDER BY created_at DESC LIMIT 50")
+        .bind(`%${q.replace(/[\\%_]/g, (c) => '\\' + c)}%`)
+    : db.prepare('SELECT id, email, name, role, created_at, email_verified_at FROM users WHERE deleted_at IS NULL ORDER BY created_at DESC LIMIT 30')
+  ).all<{ id: string; email: string; name: string; role: string; created_at: string; email_verified_at: string | null }>(),
+  db.prepare("SELECT o.*, u.email FROM orders o LEFT JOIN users u ON u.id = o.user_id WHERE o.status != 'created' ORDER BY o.created_at DESC LIMIT 50")
+    .all<OrderRow & { email: string | null }>(),
+  db.prepare('SELECT created_at, kind, name, email, phone, course, company, message FROM leads ORDER BY id DESC LIMIT 30')
+    .all<{ created_at: string; kind: string; name: string; email: string; phone: string | null; course: string | null; company: string | null; message: string | null }>(),
+  db.prepare("SELECT (SELECT COUNT(*) FROM users WHERE deleted_at IS NULL) AS students, (SELECT COUNT(*) FROM enrollments WHERE revoked_at IS NULL) AS enrolments, (SELECT COUNT(*) FROM orders WHERE status = 'paid') AS paid, (SELECT COUNT(*) FROM leads WHERE created_at > datetime('now', '-30 days')) AS leads30")
+    .first<{ students: number; enrolments: number; paid: number; leads30: number }>(),
+]);
+const ids = students.results.map((s) => s.id);
+const enrolments = ids.length
+  ? (await db.prepare(`SELECT user_id, platform, kind FROM enrollments WHERE revoked_at IS NULL AND user_id IN (${ids.map((_, i) => `?${i + 1}`).join(',')})`).bind(...ids)
+      .all<{ user_id: string; platform: string; kind: string }>()).results
+  : [];
+const short = (id: string) => platforms.find((p) => p.id === id)?.short ?? id;
+---
+<Base title="Students" noindex user={user} quiet>
+  <div class="portal">
+    <div class="container">
+      <div class="portal-head">
+        <div>
+          <p class="kicker">Admin · {user.email}</p>
+          <h1>Students, orders and enquiries</h1>
+        </div>
+      </div>
+      <StudioTabs current="students" />
+      <Alerts />
+
+      <div class="stats">
+        <div class="card"><p class="kicker">Accounts</p><p class="num">{totals?.students ?? 0}</p></div>
+        <div class="card"><p class="kicker">Active enrolments</p><p class="num">{totals?.enrolments ?? 0}</p></div>
+        <div class="card"><p class="kicker">Paid orders</p><p class="num">{totals?.paid ?? 0}</p></div>
+        <div class="card"><p class="kicker">Enquiries, last 30 days</p><p class="num">{totals?.leads30 ?? 0}</p></div>
+      </div>
+
+      <div class="grid grid-2 two">
+        <section class="card">
+          <h2 class="h-sm">Give or remove access</h2>
+          <p class="small muted">For bank transfers, corporate batches or scholarships. The student must have created an account first.</p>
+          <form class="form" method="post" action="/api/studio/enrol">
+            <label>Student email <input name="email" type="email" required maxlength="200" /></label>
+            <div class="row">
+              <label>Course <select name="platform">{platforms.map((p) => <option value={p.id}>{p.short}</option>)}</select></label>
+              <label>Type <select name="kind"><option value="selfpaced">Self-paced</option><option value="live">Live batch</option></select></label>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary btn-sm" type="submit" name="action" value="grant">Give access</button>
+              <button class="btn btn-ghost btn-sm" type="submit" name="action" value="revoke">Remove access</button>
+            </div>
+          </form>
+        </section>
+        <section class="card">
+          <h2 class="h-sm">Find a student</h2>
+          <form class="form" method="get" action="/studio/students">
+            <label>Email or name <input name="q" value={q} maxlength="200" /></label>
+            <button class="btn btn-ghost btn-sm" type="submit">Search</button>
+          </form>
+        </section>
+      </div>
+
+      <h2 class="h-sm sec">{q ? `Accounts matching "${q}"` : 'Newest accounts'}</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Name</th><th>Email</th><th>Joined</th><th>Courses</th></tr></thead>
+          <tbody>
+            {students.results.map((s) => (
+              <tr>
+                <td>{s.name}{s.role === 'admin' && <span class="tag">Admin</span>}</td>
+                <td>{s.email}{!s.email_verified_at && <span class="small muted"> (not verified)</span>}</td>
+                <td>{s.created_at.slice(0, 10)}</td>
+                <td class="small">{enrolments.filter((e) => e.user_id === s.id).map((e) => `${short(e.platform)} (${e.kind === 'live' ? 'live' : 'self-paced'})`).join(', ') || 'Free account'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <h2 class="h-sm sec">Orders</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Order</th><th>Student</th><th>Course</th><th>Amount</th><th>Paid with</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
+          <tbody>
+            {orders.results.map((o) => (
+              <tr>
+                <td class="kicker">{o.id}<br />{(o.paid_at ?? o.created_at).slice(0, 10)}</td>
+                <td>{o.email}</td>
+                <td>{findProduct(o.product)?.title ?? o.product}</td>
+                <td>{formatMinor(o.amount, o.currency)}</td>
+                <td class="small">{o.provider}<br /><span class="muted">{o.provider_payment_id}</span></td>
+                <td>{o.status}</td>
+                <td>{o.status === 'paid' && (
+                  <form method="post" action="/api/studio/enrol" data-confirm="Mark this order refunded and remove the course? Issue the refund itself in the Razorpay or Stripe dashboard.">
+                    <input type="hidden" name="action" value="refund" /><input type="hidden" name="order" value={o.id} />
+                    <button class="btn btn-ghost btn-sm" type="submit">Mark refunded</button>
+                  </form>
+                )}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {orders.results.length === 0 && <p class="muted">No orders yet.</p>}
+
+      <h2 class="h-sm sec">Latest enquiries</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Date</th><th>Type</th><th>Name</th><th>Contact</th><th>Course or company</th><th>Message</th></tr></thead>
+          <tbody>
+            {leads.results.map((l) => (
+              <tr>
+                <td>{l.created_at.slice(0, 10)}</td>
+                <td>{l.kind}</td>
+                <td>{l.name}</td>
+                <td class="small">{l.email}{l.phone && <><br />{l.phone}</>}</td>
+                <td class="small">{l.course ? short(l.course) : ''}{l.company ? ` ${l.company}` : ''}</td>
+                <td class="small msg">{l.message}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {leads.results.length === 0 && <p class="muted">No enquiries yet.</p>}
+      <p class="small muted">Enquiries are deleted automatically after 13 months, in line with the privacy policy.</p>
+    </div>
+  </div>
+  <script is:inline src="/js/studio.js" defer></script>
+</Base>
+<style>
+  .h-sm { font-size: 1.15rem; margin: 0 0 10px; }
+  .sec { margin-top: 30px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .stats .card { padding: 16px 18px; }
+  .stats p { margin: 0; }
+  .num { font-size: 1.8rem; font-weight: 800; color: var(--navy-800); }
+  .two { align-items: start; }
+  td .tag { margin-left: 6px; }
+  .msg { max-width: 320px; }
+</style>

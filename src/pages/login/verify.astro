@@ -1,0 +1,30 @@
+---
+import Auth from '../../layouts/Auth.astro';
+import { safeNext } from '../../lib/http';
+
+export const prerender = false;
+
+const next = safeNext(Astro.url.searchParams.get('next'), '/account');
+if (Astro.locals.user) return Astro.redirect(next);
+---
+<Auth title="Check your email" heading="Check your email" sub="If the details you entered are right, we have sent a 6-digit code to your email address. It expires in 10 minutes.">
+  <form class="form" method="post" action="/api/auth/verify">
+    <input type="hidden" name="next" value={next} />
+    <label>6-digit code
+      <input class="code-input" name="code" required inputmode="numeric" pattern="[0-9 ]{6,7}" maxlength="7" autocomplete="one-time-code" autofocus />
+    </label>
+    <button class="btn btn-primary btn-block" type="submit">Verify and sign in</button>
+  </form>
+  <form class="resend" method="post" action="/api/auth/resend">
+    <input type="hidden" name="purpose" value="login" />
+    <input type="hidden" name="next" value={next} />
+    <p class="small muted">No email after a minute? Check spam, then <button class="linkish" type="submit">send a new code</button>.</p>
+  </form>
+  <div class="auth-foot">
+    <a href="/login">Start again</a>
+  </div>
+</Auth>
+<style>
+  .resend { margin-top: 14px; }
+  .linkish { background: none; border: 0; padding: 0; font: inherit; color: var(--teal-600); text-decoration: underline; cursor: pointer; }
+</style>

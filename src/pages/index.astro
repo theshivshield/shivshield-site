@@ -6,13 +6,13 @@ import TrainerCard from '../components/TrainerCard.astro';
 import CtaBand from '../components/CtaBand.astro';
 import { platforms, batches, platformById, tracks } from '../data/content';
 import { longDate, inr } from '../data/format';
-import { getCollection } from 'astro:content';
+import { allArticles, allResources, RESOURCE_KINDS, topicLabel } from '../lib/library';
 
 const next = batches[0];
 const nextPlatform = next ? platformById(next.platform) : undefined;
-const posts = (await getCollection('blog', ({ data }) => !data.draft))
-  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
-  .slice(0, 3);
+const posts = (await allArticles()).slice(0, 3);
+const resources = await allResources();
+const resourceCount = (k: keyof typeof RESOURCE_KINDS) => resources.filter((r) => r.data.kind === k).length;
 const fromPrice = Math.min(...platforms.map((p) => p.selfPaced.priceInr));
 ---
 <Base
@@ -44,7 +44,7 @@ const fromPrice = Math.min(...platforms.map((p) => p.selfPaced.priceInr));
         <li><strong>A named trainer</strong><span>Learn from a practitioner with 11+ years in PAM, not an anonymous institute.</span></li>
         <li><strong>Labs on every module</strong><span>Install, configure, break and fix the real products in a cloud lab.</span></li>
         <li><strong>Dated batches, clear prices</strong><span>Prices in rupees and dollars. Courses from {inr(fromPrice)}.</span></li>
-        <li><strong>Try before you pay</strong><span>Free demo class, and a full refund if you leave before the third class.</span></li>
+        <li><strong>Try before you pay</strong><span>A free demo class, and module 1 of every course free with an account.</span></li>
       </ul>
     </div>
   </section>
@@ -70,7 +70,47 @@ const fromPrice = Math.min(...platforms.map((p) => p.selfPaced.priceInr));
     </div>
   </section>
 
+
   <section class="section soft">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Two ways to learn</span>
+        <h2>Live with a trainer, or at your own pace</h2>
+        <p>Both include the same modules. Self-paced students study online in their ShivShield account; live students get the same material plus classes, a cloud lab and interview preparation.</p>
+      </div>
+      <div class="grid grid-2 ways">
+        <div class="card way">
+          <span class="tag">Live instructor-led</span>
+          <h3>Dated batches on Zoom</h3>
+          <ul class="check-list">
+            <li>Weekday evening and weekend batches in IST, with UK and US times shown</li>
+            <li>Cloud lab for the batch plus 30 days</li>
+            <li>Class recordings, mock interviews and a resume review</li>
+            <li>Self-paced course access included</li>
+          </ul>
+          <a class="btn btn-secondary btn-sm" href="/live-batches">See batch dates</a>
+        </div>
+        <div class="card way">
+          <span class="tag">Self-paced video</span>
+          <h3>Start today, study anywhere</h3>
+          <ul class="check-list">
+            <li>Recorded video lesson for every module</li>
+            <li>Learning notes with self-check questions</li>
+            <li>A step-by-step practice lab for every module</li>
+            <li>Downloadable lab guides, progress tracking and lifetime updates</li>
+          </ul>
+          <a class="btn btn-primary btn-sm" href="/register">Create a free account and open module 1</a>
+        </div>
+      </div>
+      <ol class="module-anatomy" aria-label="Inside every module">
+        <li><strong>Watch</strong><span>A focused video lesson</span></li>
+        <li><strong>Read</strong><span>Learning notes and key terms</span></li>
+        <li><strong>Practise</strong><span>A hands-on lab with checks</span></li>
+        <li><strong>Check</strong><span>Questions with model answers</span></li>
+      </ol>
+    </div>
+  </section>
+  <section class="section">
     <div class="container">
       <div class="section-head">
         <span class="eyebrow">Why ShivShield</span>
@@ -97,7 +137,7 @@ const fromPrice = Math.min(...platforms.map((p) => p.selfPaced.priceInr));
     </div>
   </section>
 
-  <section class="section">
+  <section class="section soft">
     <div class="container">
       <div class="section-head">
         <span class="eyebrow">How it works</span>
@@ -112,7 +152,7 @@ const fromPrice = Math.min(...platforms.map((p) => p.selfPaced.priceInr));
     </div>
   </section>
 
-  <section class="section soft">
+  <section class="section">
     <div class="container">
       <div class="section-head">
         <span class="eyebrow">Live batches</span>
@@ -123,13 +163,13 @@ const fromPrice = Math.min(...platforms.map((p) => p.selfPaced.priceInr));
     </div>
   </section>
 
-  <section class="section">
+  <section class="section soft">
     <div class="container narrow">
       <TrainerCard />
     </div>
   </section>
 
-  <section class="section soft">
+  <section class="section">
     <div class="container">
       <div class="section-head">
         <span class="eyebrow">Student reviews</span>
@@ -139,30 +179,55 @@ const fromPrice = Math.min(...platforms.map((p) => p.selfPaced.priceInr));
     </div>
   </section>
 
-  {posts.length > 0 && (
-    <section class="section">
-      <div class="container">
-        <div class="section-head">
-          <span class="eyebrow">Free guides</span>
-          <h2>From the blog</h2>
-        </div>
-        <div class="grid grid-3">
-          {posts.map((post) => (
-            <a class="card" href={`/blog/${post.id}`}>
-              <span class="muted small">{longDate(post.data.date.toISOString().slice(0, 10))}</span>
-              <h3>{post.data.title}</h3>
-              <p class="muted small">{post.data.description}</p>
-            </a>
-          ))}
-        </div>
+  <section class="section soft">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Free resources</span>
+        <h2>Prepare for interviews, free</h2>
+        <p>Interview questions with model answers, one-page cheat sheets and a plain-English glossary for all five platforms. No sign-up needed.</p>
       </div>
-    </section>
-  )}
+      <div class="grid grid-3">
+        <a class="card res-tile" href="/resources#interview-questions"><strong>Interview questions</strong><span class="muted small">{resourceCount('interview-questions')} question banks with model answers</span></a>
+        <a class="card res-tile" href="/resources#cheat-sheets"><strong>Cheat sheets</strong><span class="muted small">{resourceCount('cheat-sheet') || 'One-page'} references for daily admin work</span></a>
+        <a class="card res-tile" href="/resources#guides"><strong>Career and lab guides</strong><span class="muted small">Roadmaps, certifications and a home lab</span></a>
+      </div>
+      {posts.length > 0 && (
+        <>
+          <h3 class="latest-h">Latest articles</h3>
+          <div class="grid grid-3">
+            {posts.map((post) => (
+              <a class="card" href={`/articles/${post.id}`}>
+                <span class="muted small">{topicLabel(post.data.platform)} · {longDate(post.data.date.toISOString().slice(0, 10))}</span>
+                <h3>{post.data.title}</h3>
+                <p class="muted small">{post.data.description}</p>
+              </a>
+            ))}
+          </div>
+          <p class="all-link"><a href="/articles">All articles</a> · <a href="/resources">All resources</a></p>
+        </>
+      )}
+    </div>
+  </section>
 
   <CtaBand />
 </Base>
 
 <style>
+  .ways { margin-bottom: 22px; }
+  .way { display: grid; gap: 10px; align-content: start; }
+  .way h3 { margin: 4px 0 0; }
+  .way .tag { justify-self: start; }
+  .way .btn { justify-self: start; }
+  .module-anatomy { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; counter-reset: step; }
+  .module-anatomy li { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: grid; gap: 2px; }
+  .module-anatomy strong { color: var(--navy-800); }
+  .module-anatomy strong::before { counter-increment: step; content: counter(step) '. '; color: var(--teal-600); }
+  .module-anatomy span { font-size: 0.9rem; color: var(--ink-soft); }
+  .res-tile { display: grid; gap: 4px; text-decoration: none; color: var(--navy-800); }
+  .res-tile:hover strong { text-decoration: underline; }
+  .latest-h { margin: 32px 0 14px; }
+  .all-link { margin-top: 18px; font-weight: 600; }
+  @media (max-width: 760px) { .module-anatomy { grid-template-columns: 1fr 1fr; } }
   .hero {
     background: radial-gradient(1200px 500px at 85% -10%, rgba(18, 165, 148, 0.25), transparent 60%),
       linear-gradient(140deg, var(--navy-900) 0%, var(--navy-800) 55%, #0d3b52 100%);

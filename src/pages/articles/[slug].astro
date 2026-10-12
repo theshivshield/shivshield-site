@@ -1,0 +1,45 @@
+---
+import Reading from '../../layouts/Reading.astro';
+import { render } from 'astro:content';
+import { longDate } from '../../data/format';
+import { allArticles, iso, pickRelated, readingMinutes, topicLabel } from '../../lib/library';
+
+export async function getStaticPaths() {
+  const articles = await allArticles();
+  return articles.map((article) => ({ params: { slug: article.id }, props: { article, articles } }));
+}
+
+const { article, articles } = Astro.props;
+const { Content, headings } = await render(article);
+const d = article.data;
+const related = pickRelated(articles, { id: article.id, platform: d.platform }).map((a) => ({
+  href: `/articles/${a.id}`,
+  title: a.data.title,
+  kicker: topicLabel(a.data.platform),
+}));
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: d.title,
+  description: d.description,
+  datePublished: iso(d.date),
+  dateModified: iso(d.updated ?? d.date),
+  author: { '@type': 'Organization', name: d.author },
+  publisher: { '@type': 'Organization', name: 'ShivShield', logo: { '@type': 'ImageObject', url: 'https://shivshield.com/favicon.svg' } },
+  mainEntityOfPage: `https://shivshield.com/articles/${article.id}`,
+  keywords: d.tags.join(', '),
+};
+const meta = `${d.author} · ${longDate(iso(d.date))}${d.updated ? ` · updated ${longDate(iso(d.updated))}` : ''} · ${readingMinutes(article.body)} min read`;
+---
+<Reading
+  title={d.title}
+  description={d.description}
+  crumbs={[{ href: '/resources', label: 'Resources' }, { href: '/articles', label: 'Articles' }]}
+  meta={meta}
+  headings={headings}
+  platform={d.platform}
+  related={related}
+  schema={schema}
+>
+  <Content />
+</Reading>

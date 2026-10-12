@@ -2,7 +2,13 @@ name = "shivshield"
 pages_build_output_dir = "./dist"
 compatibility_date = "2026-09-01"
 
+# Database: accounts, sessions, orders, enrolments, progress, enquiries and the audit log.
 [[d1_databases]]
 binding = "DB"
-database_name = "shivshield-leads"
-database_id = "00000000-0000-0000-0000-000000000000" # replace after `wrangler d1 create shivshield-leads`
+database_name = "shivshield-db"
+database_id = "00000000-0000-0000-0000-000000000000" # replace after `npx wrangler d1 create shivshield-db`
+
+# Private storage for course documents (lab guides, slides, lab files). Never made public.
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "shivshield-files"

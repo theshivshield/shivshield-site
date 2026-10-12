@@ -1,13 +1,25 @@
 ---
 import Logo from './Logo.astro';
-import { nav, platforms, tracks } from '../data/content';
+import { platforms, tracks } from '../data/content';
 
+interface Props {
+  /** Set on server-rendered pages, where we know who is signed in. */
+  user?: { name: string; role: string } | null;
+}
+const { user } = Astro.props;
 const path = Astro.url.pathname.replace(/\.html$/, '');
 const isActive = (href: string) => path === href || path.startsWith(href + '/');
+const resourceLinks = [
+  { href: '/articles', label: 'Articles', note: 'Guides and analysis from practitioners' },
+  { href: '/resources#interview-questions', label: 'Interview questions', note: 'Model answers for every platform' },
+  { href: '/resources#cheat-sheets', label: 'Cheat sheets', note: 'One-page references' },
+  { href: '/resources#guides', label: 'Career and lab guides', note: 'Roadmaps, certifications, home lab' },
+  { href: '/resources/identity-security-glossary', label: 'Glossary', note: 'Identity security terms A to Z' },
+];
 ---
 <header class="site-header">
   <div class="container bar">
-    <a href="/" class="brand"><Logo /></a>
+    <a href="/" class="brand" aria-label="ShivShield home"><Logo /></a>
 
     <button class="menu-toggle" aria-expanded="false" aria-controls="site-nav">
       <span class="sr-only">Menu</span>
@@ -25,7 +37,7 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/');
                 {platforms.map((p) => (
                   <a class="mega-link" href={`/${p.slug}`}>
                     <strong>{p.name}</strong>
-                    <span>{p.category} · {p.live.hours} hours live</span>
+                    <span>{p.category} · live or self-paced video</span>
                   </a>
                 ))}
               </div>
@@ -37,14 +49,27 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/');
                     <span>{t.platforms.map((id) => platforms.find((p) => p.id === id)!.short).join(' + ')}</span>
                   </a>
                 ))}
-                <a class="mega-link all" href="/courses">See all courses and prices →</a>
+                <a class="mega-link all" href="/courses">Compare all courses and prices →</a>
               </div>
             </div>
           </div>
         </li>
-        {nav.slice(1).map((item) => (
-          <li><a href={item.href} class:list={{ active: isActive(item.href) }}>{item.label}</a></li>
-        ))}
+        <li><a href="/live-batches" class:list={{ active: isActive('/live-batches') }}>Live Batches</a></li>
+        <li><a href="/corporate" class:list={{ active: isActive('/corporate') }}>Corporate</a></li>
+        <li class="has-mega small-mega">
+          <a href="/resources" class:list={{ active: isActive('/resources') || isActive('/articles') }}>Resources</a>
+          <div class="mega">
+            {resourceLinks.map((r) => (
+              <a class="mega-link" href={r.href}><strong>{r.label}</strong><span>{r.note}</span></a>
+            ))}
+          </div>
+        </li>
+        <li><a href="/about" class:list={{ active: isActive('/about') }}>About</a></li>
+        <li class="account">
+          {user
+            ? <a href={user.role === 'admin' ? '/studio' : '/account'} class="account-link signed-in">{user.role === 'admin' ? 'Studio' : 'My learning'}</a>
+            : <a href="/login" class="account-link" data-account-link>Sign in</a>}
+        </li>
         <li class="cta"><a class="btn btn-primary" href="/book-demo">Book a Free Demo</a></li>
       </ul>
     </nav>
@@ -74,7 +99,10 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/');
     border-radius: 8px;
   }
   .nav a:not(.btn):hover, .nav a.active { color: var(--teal-600); }
-  .nav .cta { margin-left: 10px; }
+  .nav .cta { margin-left: 6px; }
+  .nav .account-link { color: var(--navy-800); font-weight: 700; }
+  .nav .account-link.signed-in::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #3ee08f; margin-right: 6px; vertical-align: middle; }
+  .small-mega .mega { width: 300px; left: -20px; }
   .nav .cta .btn { padding: 10px 18px; }
 
   .has-mega { position: relative; }

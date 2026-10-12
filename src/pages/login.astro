@@ -1,0 +1,24 @@
+---
+import Auth from '../layouts/Auth.astro';
+import Turnstile from '../components/Turnstile.astro';
+import { safeNext } from '../lib/http';
+
+export const prerender = false;
+
+const next = safeNext(Astro.url.searchParams.get('next'), '/account');
+if (Astro.locals.user) return Astro.redirect(next);
+---
+<Auth title="Sign in" heading="Sign in" sub="One account for your courses, labs, downloads and receipts.">
+  <form class="form" method="post" action="/api/auth/login">
+    <input type="hidden" name="next" value={next} />
+    <label>Email <input name="email" type="email" required maxlength="200" autocomplete="username" autofocus /></label>
+    <label>Password <input name="password" type="password" required maxlength="128" autocomplete="current-password" /></label>
+    <Turnstile />
+    <button class="btn btn-primary btn-block" type="submit">Continue</button>
+  </form>
+  <p class="small muted">We will email you a 6-digit code to finish signing in.</p>
+  <div class="auth-foot">
+    <a href="/forgot-password">Forgotten your password?</a>
+    <span>New to ShivShield? <a href={`/register?next=${encodeURIComponent(next)}`}>Create a free account</a></span>
+  </div>
+</Auth>

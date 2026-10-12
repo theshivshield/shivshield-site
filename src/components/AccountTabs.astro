@@ -1,0 +1,12 @@
+---
+interface Props { current: 'learning' | 'security'; isAdmin?: boolean }
+const { current, isAdmin } = Astro.props;
+const tabs = [
+  { id: 'learning', href: '/account', label: 'My learning' },
+  { id: 'security', href: '/account/security', label: 'Security and privacy' },
+];
+---
+<nav class="tabs" aria-label="Account">
+  {tabs.map((t) => <a href={t.href} aria-current={t.id === current ? 'page' : undefined}>{t.label}</a>)}
+  {isAdmin && <a href="/studio">Studio</a>}
+</nav>

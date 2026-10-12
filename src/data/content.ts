@@ -123,6 +123,6 @@ export const nav = [
   { label: 'Courses', href: '/courses' },
   { label: 'Live Batches', href: '/live-batches' },
   { label: 'Corporate', href: '/corporate' },
-  { label: 'Resources', href: '/blog' },
+  { label: 'Resources', href: '/resources' },
   { label: 'About', href: '/about' },
 ];

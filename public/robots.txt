@@ -3,5 +3,13 @@ Allow: /
 Disallow: /admin/
 Disallow: /api/
 Disallow: /thank-you
+Disallow: /account
+Disallow: /learn/
+Disallow: /checkout/
+Disallow: /studio
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /reset-password
 
 Sitemap: https://shivshield.com/sitemap-index.xml

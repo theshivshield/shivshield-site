@@ -1,0 +1,35 @@
+---
+import Auth from '../layouts/Auth.astro';
+import Turnstile from '../components/Turnstile.astro';
+import { safeNext } from '../lib/http';
+
+export const prerender = false;
+
+const next = safeNext(Astro.url.searchParams.get('next'), '/account');
+if (Astro.locals.user) return Astro.redirect(next);
+---
+<Auth title="Create your account" heading="Create your free account" sub="Get module 1 of every course free, track your progress and buy courses securely.">
+  <form class="form" method="post" action="/api/auth/register">
+    <input type="hidden" name="next" value={next} />
+    <label>Full name <input name="name" required maxlength="100" autocomplete="name" autofocus /></label>
+    <label>Email <input name="email" type="email" required maxlength="200" autocomplete="email" /></label>
+    <label><span>Password <span class="muted small">(at least 12 characters)</span></span>
+      <input name="password" type="password" required minlength="12" maxlength="128" autocomplete="new-password" />
+    </label>
+    <label>Confirm password <input name="confirm" type="password" required minlength="12" maxlength="128" autocomplete="new-password" /></label>
+    <label class="check">
+      <input type="checkbox" name="consent" value="yes" required />
+      <span>I agree to the <a href="/terms" target="_blank">terms</a> and the <a href="/privacy-policy" target="_blank">privacy policy</a>. ShivShield will use my details to run my account and courses.</span>
+    </label>
+    <Turnstile />
+    <button class="btn btn-primary btn-block" type="submit">Create account</button>
+  </form>
+  <p class="small muted">Tip: a short sentence makes a strong password. We check new passwords against known data breaches without sending the password anywhere.</p>
+  <div class="auth-foot">
+    <span>Already have an account? <a href={`/login?next=${encodeURIComponent(next)}`}>Sign in</a></span>
+  </div>
+</Auth>
+<style>
+  .check { display: flex !important; gap: 10px; align-items: flex-start; font-weight: 400 !important; font-size: 0.9rem !important; }
+  .check input { width: auto !important; margin-top: 4px; }
+</style>

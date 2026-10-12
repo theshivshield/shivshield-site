@@ -1,0 +1,45 @@
+---
+import Reading from '../../layouts/Reading.astro';
+import { render } from 'astro:content';
+import { longDate } from '../../data/format';
+import { allResources, iso, pickRelated, readingMinutes, RESOURCE_KINDS, topicLabel } from '../../lib/library';
+
+export async function getStaticPaths() {
+  const resources = await allResources();
+  return resources.map((resource) => ({ params: { slug: resource.id }, props: { resource, resources } }));
+}
+
+const { resource, resources } = Astro.props;
+const { Content, headings } = await render(resource);
+const d = resource.data;
+const kind = RESOURCE_KINDS[d.kind];
+// Prefer the same kind of resource for other platforms, then anything for this platform.
+const sameKind = resources.filter((r) => r.data.kind === d.kind && r.id !== resource.id);
+const related = [...sameKind, ...pickRelated(resources.filter((r) => !sameKind.includes(r)), { id: resource.id, platform: d.platform })]
+  .slice(0, 3)
+  .map((r) => ({ href: `/resources/${r.id}`, title: r.data.title, kicker: RESOURCE_KINDS[r.data.kind].label }));
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'LearningResource',
+  name: d.title,
+  description: d.description,
+  learningResourceType: kind.label,
+  dateModified: iso(d.updated),
+  isAccessibleForFree: true,
+  provider: { '@type': 'Organization', name: 'ShivShield', url: 'https://shivshield.com' },
+  about: topicLabel(d.platform),
+};
+const meta = `${kind.label} · ${topicLabel(d.platform)} · updated ${longDate(iso(d.updated))} · ${readingMinutes(resource.body)} min read`;
+---
+<Reading
+  title={d.title}
+  description={d.description}
+  crumbs={[{ href: '/resources', label: 'Resources' }, { href: `/resources#${kind.anchor}`, label: kind.label }]}
+  meta={meta}
+  headings={headings}
+  platform={d.platform}
+  related={related}
+  schema={schema}
+>
+  <Content />
+</Reading>

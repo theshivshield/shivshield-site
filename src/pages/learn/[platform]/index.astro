@@ -1,0 +1,97 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Alerts from '../../../components/Alerts.astro';
+import { platforms } from '../../../data/content';
+import { inr, usd } from '../../../data/format';
+import { courseOutline, hasAccess, percentComplete, progressFor } from '../../../lib/courses';
+
+export const prerender = false;
+
+const platform = platforms.find((p) => p.id === Astro.params.platform);
+if (!platform) return new Response(null, { status: 404 });
+const user = Astro.locals.user;
+if (!user) return Astro.redirect(`/login?e=signin&next=/learn/${platform.id}`);
+const db = Astro.locals.runtime.env.DB;
+
+const [outline, access, progress, counts] = await Promise.all([
+  courseOutline(platform.id),
+  user.role === 'admin' ? Promise.resolve(true) : hasAccess(db, user.id, platform.id),
+  progressFor(db, user.id, platform.id),
+  db.prepare("SELECT module, kind, COUNT(*) AS n FROM assets WHERE platform = ?1 AND status = 'ready' GROUP BY module, kind").bind(platform.id)
+    .all<{ module: number; kind: string; n: number }>(),
+]);
+const pct = percentComplete(platform, progress);
+const count = (n: number, kind: string) => counts.results.find((c) => c.module === n && c.kind === kind)?.n ?? 0;
+const state = (n: number) => {
+  const row = progress.find((r) => r.module === n);
+  if (row?.lesson_done_at && row?.lab_done_at) return 'done';
+  if (row?.lesson_done_at || row?.lab_done_at) return 'half';
+  return '';
+};
+---
+<Base title={`${platform.short} course`} noindex user={user} quiet>
+  <div class="portal">
+    <div class="container">
+      <p class="kicker"><a href="/account">My learning</a> / {platform.short}</p>
+      <div class="portal-head">
+        <div>
+          <h1>{platform.name}</h1>
+          <p class="muted">{platform.curriculum.length} modules · video lessons, learning notes and a practice lab in every module</p>
+        </div>
+        {access && <div class="pct"><div class={`meter meter-${pct}`}><span></span></div><span class="small muted">{pct}% complete</span></div>}
+      </div>
+      <Alerts />
+      {!access && (
+        <div class="card buy-box">
+          <div>
+            <h2 class="h-sm">Module 1 is free. Unlock the full course</h2>
+            <p class="small muted">Self-paced: every video, the notes, labs and downloads for all {platform.curriculum.length} modules, with lifetime updates.</p>
+          </div>
+          <div class="btn-row">
+            <a class="btn btn-primary btn-sm" href={`/checkout/selfpaced-${platform.id}`}>Buy self-paced: {inr(platform.selfPaced.priceInr)} / {usd(platform.selfPaced.priceUsd)}</a>
+            <a class="btn btn-ghost btn-sm" href={`/${platform.slug}`}>See live batches</a>
+          </div>
+        </div>
+      )}
+      <ol class="outline">
+        {outline.map((m) => {
+          const open = access || m.free;
+          const videos = count(m.n, 'video');
+          const docs = count(m.n, 'document');
+          return (
+            <li class:list={['card', 'mod', { locked: !open }]}>
+              <span class={`status-dot ${state(m.n)}`} aria-hidden="true"></span>
+              <div class="mod-body">
+                <p class="kicker">Module {m.key}{m.free && ' · Free preview'}</p>
+                <h3>{open ? <a href={`/learn/${platform.id}/${m.n}`}>{m.title}</a> : m.title}</h3>
+                {m.summary && <p class="small muted">{m.summary}</p>}
+                <p class="small parts">
+                  <span>{videos ? `${videos} video${videos > 1 ? 's' : ''}` : 'Video coming soon'}</span>
+                  <span>{m.hasLesson ? 'Learning notes' : 'Notes coming soon'}</span>
+                  <span>{m.hasLab ? `Lab, about ${m.labMinutes} min` : 'Lab coming soon'}</span>
+                  {docs > 0 && <span>{docs} download{docs > 1 ? 's' : ''}</span>}
+                </p>
+              </div>
+              {open ? <a class="btn btn-ghost btn-sm" href={`/learn/${platform.id}/${m.n}`}>Open</a> : <span class="lock small muted">Locked</span>}
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  </div>
+</Base>
+<style>
+  .h-sm { font-size: 1.2rem; margin: 0 0 6px; }
+  .pct { min-width: 220px; display: grid; gap: 6px; }
+  .buy-box { display: flex; justify-content: space-between; align-items: center; gap: 18px; flex-wrap: wrap; margin-bottom: 20px; border-color: var(--teal-500); }
+  .outline { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+  .mod { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; }
+  .mod h3 { margin: 2px 0 4px; font-size: 1.08rem; }
+  .mod h3 a { color: var(--navy-800); text-decoration: none; }
+  .mod h3 a:hover { text-decoration: underline; }
+  .mod p { margin: 0 0 4px; }
+  .parts { display: flex; gap: 6px 16px; flex-wrap: wrap; color: var(--ink-soft); }
+  .locked { opacity: 0.75; }
+  .lock::before { content: ''; display: inline-block; width: 10px; height: 12px; margin-right: 6px; border: 2px solid currentColor; border-radius: 2px; vertical-align: -1px; }
+  @media (max-width: 640px) { .mod { grid-template-columns: auto 1fr; } .mod > .btn, .mod > .lock { grid-column: 2; justify-self: start; } }
+</style>

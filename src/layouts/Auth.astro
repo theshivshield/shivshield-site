@@ -1,0 +1,22 @@
+---
+import Base from './Base.astro';
+import Alerts from '../components/Alerts.astro';
+
+interface Props { title: string; heading: string; sub?: string }
+const { title, heading, sub } = Astro.props;
+---
+<Base title={title} noindex quiet>
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <h1>{heading}</h1>
+      {sub && <p class="sub">{sub}</p>}
+      <Alerts />
+      <slot />
+      <div class="trust-row" aria-label="How we protect your account">
+        <span>Email code on every sign-in</span>
+        <span>Passwords checked against known breaches</span>
+        <span>Encrypted connection</span>
+      </div>
+    </div>
+  </div>
+</Base>

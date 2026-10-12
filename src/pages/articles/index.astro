@@ -1,0 +1,74 @@
+---
+import Base from '../../layouts/Base.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { platforms } from '../../data/content';
+import { longDate } from '../../data/format';
+import { allArticles, iso, readingMinutes, topicLabel } from '../../lib/library';
+
+const articles = await allArticles();
+const [featured, ...rest] = articles;
+const topics = ['general', ...platforms.map((p) => p.id)].filter((t) => articles.some((a) => a.data.platform === t));
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Identity security articles',
+  url: 'https://shivshield.com/articles',
+  hasPart: articles.map((a) => ({ '@type': 'Article', headline: a.data.title, url: `https://shivshield.com/articles/${a.id}` })),
+};
+---
+<Base title="Identity security articles" description="Practical articles on Idira (formerly CyberArk), SailPoint, Okta, BeyondTrust and Microsoft Entra ID: product changes, how things work, and career advice from practitioners." schema={schema}>
+  <section class="page-hero">
+    <div class="container">
+      <p class="breadcrumb"><a href="/resources">Resources</a> / Articles</p>
+      <h1>Articles</h1>
+      <p class="lead">Product changes, how identity security really works, and career advice, written by people who run these platforms at work.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      {featured && (
+        <a class="card featured" href={`/articles/${featured.id}`}>
+          <span class="kicker">Latest · {topicLabel(featured.data.platform)}</span>
+          <h2>{featured.data.title}</h2>
+          <p class="muted">{featured.data.description}</p>
+          <span class="small muted">{longDate(iso(featured.data.date))} · {readingMinutes(featured.body)} min read</span>
+        </a>
+      )}
+
+      <div class="filters" data-filter-group hidden>
+        <button type="button" data-filter="all" aria-pressed="true">All</button>
+        {topics.map((t) => <button type="button" data-filter={t} aria-pressed="false">{topicLabel(t)}</button>)}
+      </div>
+
+      <div class="grid grid-3 article-grid">
+        {rest.map((a) => (
+          <a class="card article-card" href={`/articles/${a.id}`} data-topic={a.data.platform}>
+            <span class="kicker">{topicLabel(a.data.platform)}</span>
+            <h3>{a.data.title}</h3>
+            <p class="small muted">{a.data.description}</p>
+            <span class="small muted foot">{longDate(iso(a.data.date))} · {readingMinutes(a.body)} min read</span>
+          </a>
+        ))}
+      </div>
+      <p class="more">Looking for interview questions, cheat sheets or a glossary? <a href="/resources">See all free resources</a>.</p>
+    </div>
+  </section>
+  <CtaBand />
+  <script is:inline src="/js/filter.js" defer></script>
+</Base>
+<style>
+  .page-hero .lead { font-size: 1.15rem; color: #c7d3e6; max-width: 720px; }
+  .featured { display: grid; gap: 8px; text-decoration: none; color: var(--ink); padding: 32px; margin-bottom: 28px; background: linear-gradient(135deg, var(--teal-50), #fff); border-color: #bfe6df; }
+  .featured h2 { margin: 0; color: var(--navy-800); }
+  .featured p { margin: 0; max-width: 780px; }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+  .filters button { font: inherit; font-size: 0.88rem; font-weight: 600; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--navy-800); cursor: pointer; }
+  .filters button[aria-pressed='true'] { background: var(--navy-800); color: #fff; border-color: var(--navy-800); }
+  .article-card { display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: var(--ink); }
+  .article-card h3 { margin: 0; color: var(--navy-800); font-size: 1.1rem; }
+  .article-card p { margin: 0; }
+  .article-card .foot { margin-top: auto; padding-top: 8px; }
+  .article-card:hover h3, .featured:hover h2 { text-decoration: underline; }
+  .more { margin-top: 28px; }
+</style>

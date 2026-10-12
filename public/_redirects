@@ -4,12 +4,17 @@
 /services-&-support       /corporate        301
 /instructor-led-course    /live-batches     301
 /self-paced-courses       /courses          301
-/articles                 /blog             301
 /contacts                 /contact          301
 /terms-and-conditions     /terms            301
-/m/account                /courses          301
-/m/create-account         /courses          301
-/m/orders                 /courses          301
+/m/account                /account          301
+/m/create-account         /register         301
+/m/orders                 /account          301
+/m/login                  /login            301
 /cyberark-training        /idira-cyberark-training  301
 /privacy                  /privacy-policy   301
 /refund                   /refund-policy    301
+
+# The blog became Articles and Resources (October 2026).
+/blog/idira-cyberark-interview-questions  /resources/idira-interview-questions  301
+/blog/*                   /articles/:splat  301
+/blog                     /articles         301

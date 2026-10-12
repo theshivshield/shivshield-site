@@ -1,0 +1,150 @@
+---
+import Base from '../../layouts/Base.astro';
+import Alerts from '../../components/Alerts.astro';
+import StudioTabs from '../../components/StudioTabs.astro';
+import { platforms } from '../../data/content';
+import { courseOutline } from '../../lib/courses';
+import { razorpayReady, stripeReady } from '../../lib/payments';
+import { DOCUMENT_TYPES, MAX_DOCUMENT_BYTES, streamReady } from '../../lib/media';
+
+export const prerender = false;
+
+const user = Astro.locals.user;
+if (!user) return Astro.redirect('/login?e=signin&next=/studio');
+if (user.role !== 'admin') return Astro.redirect('/account?e=forbidden');
+const env = Astro.locals.runtime.env;
+
+const platform = platforms.find((p) => p.id === Astro.url.searchParams.get('platform')) ?? platforms[0];
+const [outline, assets] = await Promise.all([
+  courseOutline(platform.id),
+  env.DB.prepare('SELECT * FROM assets WHERE platform = ?1 ORDER BY module, sort, created_at').bind(platform.id)
+    .all<{ id: string; module: number; kind: string; title: string; filename: string | null; size: number | null; status: string; duration_seconds: number | null; created_at: string }>(),
+]);
+const setup = [
+  { label: 'Email codes (Resend)', ok: !!env.RESEND_API_KEY || env.DEV_LOG_EMAILS === 'true' },
+  { label: 'Video storage (Cloudflare Stream)', ok: streamReady(env) },
+  { label: 'Document storage (Cloudflare R2)', ok: !!env.FILES },
+  { label: 'Rupee payments (Razorpay)', ok: razorpayReady(env) && !!env.RAZORPAY_WEBHOOK_SECRET },
+  { label: 'Dollar payments (Stripe)', ok: stripeReady(env) && !!env.STRIPE_WEBHOOK_SECRET },
+];
+const accept = Object.keys(DOCUMENT_TYPES).map((e) => '.' + e).join(',');
+const size = (b: number | null) => (!b ? '' : b > 1024 ** 3 ? `${(b / 1024 ** 3).toFixed(1)} GB` : b > 1024 ** 2 ? `${(b / 1024 ** 2).toFixed(1)} MB` : `${Math.round(b / 1024)} KB`);
+const statusText: Record<string, string> = { uploading: 'Uploading', processing: 'Processing', ready: 'Live', failed: 'Failed' };
+---
+<Base title="Studio" noindex user={user} quiet>
+  <div class="portal">
+    <div class="container">
+      <div class="portal-head">
+        <div>
+          <p class="kicker">Admin · {user.email}</p>
+          <h1>Studio</h1>
+        </div>
+        <form method="post" action="/api/auth/logout"><button class="btn btn-ghost btn-sm" type="submit">Sign out</button></form>
+      </div>
+      <StudioTabs current="media" />
+      <Alerts />
+
+      <section class="card setup">
+        <h2 class="h-sm">Setup</h2>
+        <ul class="setup-list">
+          {setup.map((s) => <li><span class={`status-dot ${s.ok ? 'done' : 'half'}`}></span>{s.label}: {s.ok ? 'connected' : 'not connected yet'}</li>)}
+        </ul>
+      </section>
+
+      <nav class="chips" aria-label="Course">
+        {platforms.map((p) => <a href={`/studio?platform=${p.id}`} aria-current={p.id === platform.id ? 'page' : undefined}>{p.short}</a>)}
+      </nav>
+
+      <p class="muted small">Upload the recorded video and any documents (lab guide PDF, slides, lab files) for each module. Students see them on the module page once they are live. Learning notes and lab text are edited in <a href="/admin/">website content</a>.</p>
+
+      {outline.map((m) => {
+        const items = assets.results.filter((a) => a.module === m.n);
+        return (
+          <section class="card module" id={`module-${m.n}`}>
+            <div class="mod-head">
+              <div>
+                <p class="kicker">Module {m.key}{m.free && ' · free preview'}</p>
+                <h2 class="h-sm">{m.title}</h2>
+              </div>
+              <a class="btn btn-ghost btn-sm" href={`/learn/${platform.id}/${m.n}`}>Preview as student</a>
+            </div>
+            <p class="small muted">Notes: {m.hasLesson ? 'written' : 'missing'} · Lab: {m.hasLab ? 'written' : 'missing'}</p>
+
+            {items.length > 0 && (
+              <table class="assets">
+                <thead><tr><th>Type</th><th>Title</th><th>Status</th><th>Size</th><th><span class="sr-only">Actions</span></th></tr></thead>
+                <tbody>
+                  {items.map((a) => (
+                    <tr>
+                      <td>{a.kind === 'video' ? 'Video' : 'Document'}</td>
+                      <td>
+                        <form class="rename" method="post" action="/api/studio/asset">
+                          <input type="hidden" name="id" value={a.id} /><input type="hidden" name="action" value="rename" />
+                          <input name="title" value={a.title} maxlength="120" aria-label="Title" />
+                          <button class="btn btn-ghost btn-sm" type="submit">Save</button>
+                        </form>
+                        {a.filename && <span class="small muted">{a.filename}</span>}
+                      </td>
+                      <td><span class={`status-dot ${a.status === 'ready' ? 'done' : a.status === 'failed' ? '' : 'half'}`}></span>{statusText[a.status]}</td>
+                      <td class="small">{size(a.size)}</td>
+                      <td class="actions">
+                        {a.kind === 'video' && a.status !== 'ready' && (
+                          <form method="post" action="/api/studio/asset"><input type="hidden" name="id" value={a.id} /><input type="hidden" name="action" value="refresh" /><button class="btn btn-ghost btn-sm" type="submit">Check status</button></form>
+                        )}
+                        {a.kind === 'document' && <a class="btn btn-ghost btn-sm" href={`/api/files/${a.id}`}>Download</a>}
+                        <form method="post" action="/api/studio/asset"><input type="hidden" name="id" value={a.id} /><input type="hidden" name="action" value="move" /><input type="hidden" name="dir" value="up" /><button class="btn btn-ghost btn-sm" type="submit" aria-label="Move up">Up</button></form>
+                        <form method="post" action="/api/studio/asset" data-confirm="Delete this file for every student? This cannot be undone."><input type="hidden" name="id" value={a.id} /><input type="hidden" name="action" value="delete" /><button class="btn btn-ghost btn-sm" type="submit">Delete</button></form>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+
+            <div class="uploads">
+              <form class="form upload" method="post" action="/api/studio/document" enctype="multipart/form-data">
+                <p class="up-title">Add a document</p>
+                <input type="hidden" name="platform" value={platform.id} />
+                <input type="hidden" name="module" value={m.n} />
+                <label>Title <input name="title" maxlength="120" placeholder="e.g. Lab guide (PDF)" /></label>
+                <label>File <input name="file" type="file" required accept={accept} /></label>
+                <p class="small muted">PDF, Word, Excel, PowerPoint, ZIP, images or text, up to {MAX_DOCUMENT_BYTES / 1024 / 1024} MB.</p>
+                <button class="btn btn-primary btn-sm" type="submit">Upload document</button>
+              </form>
+              <form class="form upload video-upload" data-platform={platform.id} data-module={m.n}>
+                <p class="up-title">Add a video</p>
+                <label>Title <input name="title" required maxlength="120" placeholder={`Module ${m.n}: ${m.title}`} /></label>
+                <label>Video file <input name="file" type="file" required accept="video/mp4,video/quicktime,video/webm,video/x-matroska,.mp4,.mov,.mkv,.webm,.m4v" /></label>
+                <progress max="100" value="0" hidden></progress>
+                <p class="small muted status" role="status">MP4 or MOV recorded at 1080p works best. Large files upload in parts and can resume.</p>
+                <button class="btn btn-primary btn-sm" type="submit" disabled={!streamReady(env)}>Upload video</button>
+              </form>
+            </div>
+          </section>
+        );
+      })}
+    </div>
+  </div>
+  <script is:inline src="/js/studio.js" defer></script>
+</Base>
+<style>
+  .h-sm { font-size: 1.15rem; margin: 0; }
+  .setup { margin-bottom: 18px; }
+  .setup-list { list-style: none; padding: 0; margin: 10px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 6px 18px; font-size: 0.93rem; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 12px; }
+  .chips a { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: #fff; text-decoration: none; font-weight: 600; font-size: 0.9rem; color: var(--navy-800); }
+  .chips a[aria-current] { background: var(--navy-800); color: #fff; border-color: var(--navy-800); }
+  .module { margin-bottom: 16px; scroll-margin-top: 90px; }
+  .mod-head { display: flex; justify-content: space-between; gap: 12px; align-items: start; flex-wrap: wrap; }
+  .assets { width: 100%; border-collapse: collapse; margin: 10px 0 14px; font-size: 0.92rem; }
+  .assets th, .assets td { text-align: left; padding: 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  .rename { display: flex; gap: 6px; align-items: center; }
+  .rename input { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; min-width: 0; flex: 1; }
+  .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .uploads { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .upload { padding: 14px; border: 1px dashed #b8c4d6; border-radius: 12px; background: var(--bg-soft); gap: 10px; }
+  .up-title { font-weight: 700; margin: 0; }
+  .upload p { margin: 0; }
+  progress { width: 100%; height: 10px; }
+  @media (max-width: 760px) { .uploads { grid-template-columns: 1fr; } .assets thead { display: none; } .assets td { display: block; border: 0; padding: 4px 0; } .assets tr { display: block; border-bottom: 1px solid var(--line); padding: 8px 0; } }
+</style>

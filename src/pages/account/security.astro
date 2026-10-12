@@ -1,0 +1,122 @@
+---
+import Base from '../../layouts/Base.astro';
+import Alerts from '../../components/Alerts.astro';
+import AccountTabs from '../../components/AccountTabs.astro';
+
+export const prerender = false;
+
+const user = Astro.locals.user;
+if (!user) return Astro.redirect('/login?e=signin&next=/account/security');
+const db = Astro.locals.runtime.env.DB;
+
+const [profile, sessions, events] = await Promise.all([
+  db.prepare('SELECT created_at, password_changed_at, email_verified_at FROM users WHERE id = ?1').bind(user.id)
+    .first<{ created_at: string; password_changed_at: string | null; email_verified_at: string | null }>(),
+  db.prepare('SELECT id, created_at, last_seen_at, user_agent FROM sessions WHERE user_id = ?1 ORDER BY last_seen_at DESC LIMIT 20').bind(user.id)
+    .all<{ id: string; created_at: string; last_seen_at: string; user_agent: string | null }>(),
+  db.prepare("SELECT at AS created_at, event FROM audit_log WHERE user_id = ?1 AND event LIKE 'auth.%' ORDER BY id DESC LIMIT 10").bind(user.id)
+    .all<{ created_at: string; event: string }>(),
+]);
+
+/** A short, human label for a browser user agent. Nothing more precise is stored. */
+function device(ua: string | null): string {
+  if (!ua) return 'Unknown device';
+  const browser = /Edg\//.test(ua) ? 'Edge' : /Chrome\//.test(ua) ? 'Chrome' : /Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'Browser';
+  const os = /Windows/.test(ua) ? 'Windows' : /Android/.test(ua) ? 'Android' : /iPhone|iPad/.test(ua) ? 'iOS' : /Mac OS X/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : 'unknown system';
+  return `${browser} on ${os}`;
+}
+const eventLabel: Record<string, string> = {
+  'auth.signed_in': 'Signed in',
+  'auth.login_failed': 'Wrong password entered',
+  'auth.code_failed': 'Wrong email code entered',
+  'auth.password_ok': 'Password accepted, code sent',
+  'auth.signed_out': 'Signed out',
+  'auth.password_reset': 'Password reset',
+  'auth.reset_requested': 'Password reset requested',
+  'auth.registered': 'Account created',
+  'auth.register_existing': 'Someone tried to register with your email',
+};
+---
+<Base title="Security and privacy" noindex user={user}>
+  <div class="portal">
+    <div class="container">
+      <div class="portal-head">
+        <div>
+          <p class="kicker">Signed in as {user.email}</p>
+          <h1>Security and privacy</h1>
+        </div>
+        <form method="post" action="/api/auth/logout"><button class="btn btn-ghost btn-sm" type="submit">Sign out</button></form>
+      </div>
+      <AccountTabs current="security" isAdmin={user.role === 'admin'} />
+      <Alerts />
+
+      <div class="grid grid-2 sec-grid">
+        <section class="card">
+          <h2 class="h-sm">Sign-in protection</h2>
+          <ul class="check-list">
+            <li>Two-step sign-in: password, then a code sent to {user.email}</li>
+            <li>Password last changed: {profile?.password_changed_at?.slice(0, 10) ?? `when you joined (${profile?.created_at.slice(0, 10)})`}</li>
+            <li>{user.role === 'admin' ? 'Admin sessions end after 12 hours of inactivity' : 'Sessions end after 7 days of inactivity'}</li>
+          </ul>
+        </section>
+
+        <section class="card">
+          <h2 class="h-sm">Change password</h2>
+          <form class="form" method="post" action="/api/account/password">
+            <label>Current password <input name="current" type="password" required maxlength="128" autocomplete="current-password" /></label>
+            <label>New password <input name="password" type="password" required minlength="12" maxlength="128" autocomplete="new-password" /></label>
+            <label>Confirm new password <input name="confirm" type="password" required minlength="12" maxlength="128" autocomplete="new-password" /></label>
+            <button class="btn btn-primary btn-sm" type="submit">Change password</button>
+          </form>
+        </section>
+
+        <section class="card">
+          <h2 class="h-sm">Where you are signed in</h2>
+          <ul class="plain">
+            {sessions.results.map((s) => (
+              <li>
+                <strong>{device(s.user_agent)}</strong>{s.id === Astro.locals.sessionId && <span class="tag">This device</span>}
+                <br /><span class="small muted">Signed in {s.created_at.slice(0, 16)} UTC · last active {s.last_seen_at.slice(0, 16)} UTC</span>
+              </li>
+            ))}
+          </ul>
+          <form method="post" action="/api/account/sessions">
+            <button class="btn btn-ghost btn-sm" type="submit">Sign out all other devices</button>
+          </form>
+        </section>
+
+        <section class="card">
+          <h2 class="h-sm">Recent account activity</h2>
+          <ul class="plain">
+            {events.results.map((e) => <li><span class="small muted">{e.created_at.slice(0, 16)} UTC</span><br />{eventLabel[e.event] ?? e.event}</li>)}
+          </ul>
+          <p class="small muted">See something you do not recognise? Change your password and email <a href="mailto:info@shivshield.com">info@shivshield.com</a>.</p>
+        </section>
+
+        <section class="card">
+          <h2 class="h-sm">Your data</h2>
+          <p class="small">Download everything we hold about you as a file. This is your right under India's Digital Personal Data Protection Act and the GDPR.</p>
+          <a class="btn btn-ghost btn-sm" href="/api/account/export">Download my data</a>
+          <p class="small muted">Read the <a href="/privacy-policy">privacy policy</a> for how long we keep each kind of data.</p>
+        </section>
+
+        <section class="card danger-zone">
+          <h2 class="h-sm">Delete account</h2>
+          <p class="small">This removes your name, email, password and progress, and ends access to your courses. Orders are kept without contact details because Indian tax law requires invoices to be kept. This cannot be undone.</p>
+          <form class="form" method="post" action="/api/account/delete">
+            <label>Password <input name="password" type="password" required maxlength="128" autocomplete="current-password" /></label>
+            <label>Type DELETE to confirm <input name="confirm" required pattern="DELETE" maxlength="10" autocomplete="off" /></label>
+            <button class="btn btn-danger btn-sm" type="submit">Delete my account</button>
+          </form>
+        </section>
+      </div>
+    </div>
+  </div>
+</Base>
+<style>
+  .h-sm { font-size: 1.15rem; margin: 0 0 12px; }
+  .sec-grid { align-items: start; }
+  .plain { list-style: none; padding: 0; margin: 0 0 14px; display: grid; gap: 10px; }
+  .plain .tag { margin-left: 8px; }
+  .danger-zone { border-color: #f5c2bd; }
+</style>

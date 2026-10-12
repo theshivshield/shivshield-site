@@ -1,0 +1,95 @@
+---
+// Shared layout for articles and free resources: title block, table of contents,
+// reading time, a course call to action and related reading.
+import Base from './Base.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { platforms } from '../data/content';
+
+interface Related { href: string; title: string; kicker: string }
+interface Props {
+  title: string;
+  description: string;
+  crumbs: { href: string; label: string }[];
+  meta: string;
+  headings: { depth: number; slug: string; text: string }[];
+  platform: string;
+  related: Related[];
+  schema: object;
+}
+const { title, description, crumbs, meta, headings, platform: platformId, related, schema } = Astro.props;
+const platform = platforms.find((p) => p.id === platformId);
+const toc = headings.filter((h) => h.depth === 2);
+---
+<Base title={title} description={description} schema={schema}>
+  <section class="page-hero reading-hero">
+    <div class="container">
+      <p class="breadcrumb">{crumbs.map((c, i) => <>{i > 0 && ' / '}<a href={c.href}>{c.label}</a></>)}</p>
+      <h1>{title}</h1>
+      <p class="lead">{description}</p>
+      <p class="meta">{meta}</p>
+    </div>
+  </section>
+  <div class="section">
+    <div class="container reading-grid">
+      <article class="prose reading-body">
+        <slot />
+      </article>
+      <aside class="reading-side">
+        {toc.length > 2 && (
+          <nav class="card toc" aria-label="On this page">
+            <p class="kicker">On this page</p>
+            <ol>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+          </nav>
+        )}
+        <div class="card side-cta">
+          {platform ? (
+            <>
+              <p class="kicker">{platform.category} course</p>
+              <p class="side-title">Learn {platform.short} with labs</p>
+              <p class="small muted">Live batches or self-paced video. Module 1 is free with an account.</p>
+              <a class="btn btn-primary btn-sm" href={`/${platform.slug}`}>See the course</a>
+            </>
+          ) : (
+            <>
+              <p class="kicker">Free demo class</p>
+              <p class="side-title">Not sure which platform to learn?</p>
+              <p class="small muted">Talk to a practitioner about your background and the jobs you want.</p>
+              <a class="btn btn-primary btn-sm" href="/book-demo">Book a free demo</a>
+            </>
+          )}
+        </div>
+      </aside>
+    </div>
+  </div>
+  {related.length > 0 && (
+    <section class="section alt">
+      <div class="container">
+        <h2>Keep reading</h2>
+        <div class="grid grid-3">
+          {related.map((r) => (
+            <a class="card read-card" href={r.href}>
+              <span class="kicker">{r.kicker}</span>
+              <strong>{r.title}</strong>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+  <CtaBand />
+</Base>
+<style>
+  .reading-hero .lead { font-size: 1.12rem; color: #c7d3e6; max-width: 760px; }
+  .meta { color: #9fb0ca; margin: 0; font-size: 0.92rem; }
+  .reading-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 48px; align-items: start; }
+  .reading-body { max-width: 760px; }
+  .reading-side { position: sticky; top: 90px; display: grid; gap: 16px; }
+  .toc ol { margin: 8px 0 0; padding-left: 1.1em; display: grid; gap: 6px; font-size: 0.92rem; }
+  .toc a { color: var(--ink); text-decoration: none; }
+  .toc a:hover { color: var(--teal-600); text-decoration: underline; }
+  .side-title { font-weight: 750; font-size: 1.05rem; margin: 4px 0 6px; color: var(--navy-800); }
+  .read-card { display: grid; gap: 8px; text-decoration: none; color: var(--navy-800); }
+  .read-card:hover strong { text-decoration: underline; }
+  .alt { background: var(--bg-soft); }
+  @media (max-width: 960px) { .reading-grid { grid-template-columns: 1fr; } .reading-side { position: static; } }
+</style>

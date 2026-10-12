@@ -1,0 +1,9 @@
+---
+import { messageFrom } from '../lib/messages';
+interface Props { error?: string; notice?: string }
+const fromUrl = messageFrom(Astro.url);
+const error = Astro.props.error ?? fromUrl.error;
+const notice = Astro.props.notice ?? fromUrl.notice;
+---
+{error && <p class="alert err" role="alert">{error}</p>}
+{notice && <p class="alert ok" role="status">{notice}</p>}

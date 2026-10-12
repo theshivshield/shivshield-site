@@ -1,0 +1,210 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Alerts from '../../../components/Alerts.astro';
+import { render } from 'astro:content';
+import { platforms } from '../../../data/content';
+import { inr, usd } from '../../../data/format';
+import { canOpenModule, getLab, getLesson, progressFor, readingMinutes } from '../../../lib/courses';
+import { signStreamToken, streamIframeUrl, streamReady } from '../../../lib/media';
+
+export const prerender = false;
+
+const platform = platforms.find((p) => p.id === Astro.params.platform);
+const n = Number(Astro.params.module);
+if (!platform || !Number.isInteger(n) || n < 1 || n > platform.curriculum.length) return new Response(null, { status: 404 });
+const user = Astro.locals.user;
+if (!user) return Astro.redirect(`/login?e=signin&next=/learn/${platform.id}/${n}`);
+const env = Astro.locals.runtime.env;
+const mod = platform.curriculum[n - 1];
+
+const allowed = await canOpenModule(env.DB, user.id, platform.id, n, user.role === 'admin');
+const [lesson, lab, progress] = await Promise.all([getLesson(platform.id, n), getLab(platform.id, n), progressFor(env.DB, user.id, platform.id)]);
+
+let videos: { id: string; title: string; src: string | null; duration: number | null }[] = [];
+let documents: { id: string; title: string; filename: string; size: number }[] = [];
+let LessonContent: any = null;
+let LabContent: any = null;
+if (allowed) {
+  const { results } = await env.DB.prepare(
+    "SELECT id, kind, title, filename, stream_uid, size, duration_seconds FROM assets WHERE platform = ?1 AND module = ?2 AND status = 'ready' ORDER BY sort, created_at",
+  ).bind(platform.id, n).all<{ id: string; kind: string; title: string; filename: string; stream_uid: string | null; size: number; duration_seconds: number | null }>();
+  const canStream = streamReady(env);
+  videos = await Promise.all(results.filter((a) => a.kind === 'video').map(async (a) => ({
+    id: a.id,
+    title: a.title,
+    src: canStream && a.stream_uid ? streamIframeUrl(env, await signStreamToken(env, a.stream_uid)) : null,
+    duration: a.duration_seconds,
+  })));
+  documents = results.filter((a) => a.kind === 'document').map((a) => ({ id: a.id, title: a.title, filename: a.filename, size: a.size }));
+  if (lesson) LessonContent = (await render(lesson)).Content;
+  if (lab) LabContent = (await render(lab)).Content;
+}
+
+const row = progress.find((r) => r.module === n);
+const lessonDone = !!row?.lesson_done_at;
+const labDone = !!row?.lab_done_at;
+const state = (m: number) => {
+  const r = progress.find((x) => x.module === m);
+  return r?.lesson_done_at && r?.lab_done_at ? 'done' : r?.lesson_done_at || r?.lab_done_at ? 'half' : '';
+};
+const total = platform.curriculum.length;
+const mins = (s: number | null) => (s ? `${Math.max(1, Math.round(s / 60))} min` : '');
+const kb = (b: number) => (b > 1024 * 1024 ? `${(b / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
+---
+<Base title={`Module ${n}: ${mod.title}`} noindex user={user} quiet>
+  <div class="portal learn">
+    <div class="container learn-grid">
+      <aside class="side" aria-label="Course modules">
+        <p class="kicker"><a href={`/learn/${platform.id}`}>{platform.short}</a></p>
+        <ol>
+          {platform.curriculum.map((m, i) => (
+            <li>
+              <a href={`/learn/${platform.id}/${i + 1}`} aria-current={i + 1 === n ? 'page' : undefined}>
+                <span class={`status-dot ${state(i + 1)}`} aria-hidden="true"></span>
+                <span>{String(i + 1).padStart(2, '0')}. {m.title}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </aside>
+
+      <div class="main">
+        <p class="kicker">Module {n} of {total} · {mod.hours} hours of live class time</p>
+        <h1>{mod.title}</h1>
+        <Alerts />
+
+        {!allowed ? (
+          <div class="card locked">
+            <h2 class="h-sm">This module is part of the full course</h2>
+            <p>Unlock all {total} modules: video lessons, learning notes, practice labs and downloads. Module 1 stays free.</p>
+            <ul class="check-list">{mod.topics.map((t) => <li>{t}</li>)}</ul>
+            <div class="btn-row">
+              <a class="btn btn-primary" href={`/checkout/selfpaced-${platform.id}`}>Buy self-paced: {inr(platform.selfPaced.priceInr)} / {usd(platform.selfPaced.priceUsd)}</a>
+              <a class="btn btn-ghost" href={`/learn/${platform.id}/1`}>Open free module 1</a>
+            </div>
+          </div>
+        ) : (
+          <>
+            <nav class="jump" aria-label="On this page">
+              <a href="#video">Video</a><a href="#lesson">Learning notes</a><a href="#lab">Practice lab</a><a href="#downloads">Downloads</a>
+            </nav>
+
+            <section id="video" class="block">
+              {videos.length === 0 ? (
+                <div class="video-empty">
+                  <p><strong>Video lesson coming soon.</strong> The recording for this module is being prepared. The notes and lab below cover everything in it.</p>
+                </div>
+              ) : videos.map((v) => (
+                <figure class="video">
+                  {v.src ? (
+                    <div class="frame">
+                      <iframe src={v.src} title={v.title} loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+                      <span class="mark" aria-hidden="true">{user.email}</span>
+                    </div>
+                  ) : <div class="video-empty"><p>Video playback is not switched on yet.</p></div>}
+                  <figcaption><strong>{v.title}</strong> {v.duration && <span class="muted small">· {mins(v.duration)}</span>}</figcaption>
+                </figure>
+              ))}
+              <p class="small muted">Videos are for your personal use. Each stream is tied to your account and the link expires after a few hours.</p>
+            </section>
+
+            <section id="lesson" class="block card">
+              <div class="block-head">
+                <h2 class="h-sm">Learning notes</h2>
+                {lesson && <span class="kicker">{readingMinutes(lesson.body)} min read</span>}
+              </div>
+              {lesson ? (
+                <>
+                  <p class="lead-in">{lesson.data.summary}</p>
+                  <h3 class="obj-h">You will be able to</h3>
+                  <ul class="check-list">{lesson.data.objectives.map((o) => <li>{o}</li>)}</ul>
+                  <div class="prose"><LessonContent /></div>
+                </>
+              ) : (
+                <div><p>Notes for this module are being written. Topics covered:</p><ul class="check-list">{mod.topics.map((t) => <li>{t}</li>)}</ul></div>
+              )}
+              <form class="done-form" method="post" action="/api/progress">
+                <input type="hidden" name="platform" value={platform.id} />
+                <input type="hidden" name="module" value={n} />
+                <input type="hidden" name="part" value="lesson" />
+                <input type="hidden" name="done" value={lessonDone ? 'false' : 'true'} />
+                <button class:list={['btn', 'btn-sm', lessonDone ? 'btn-ghost' : 'btn-primary']} type="submit">{lessonDone ? 'Notes done (undo)' : 'Mark notes as done'}</button>
+              </form>
+            </section>
+
+            <section id="lab" class="block card">
+              <div class="block-head">
+                <h2 class="h-sm">{lab ? lab.data.title : 'Practice lab'}</h2>
+                {lab && <span class="kicker">About {lab.data.labMinutes} minutes</span>}
+              </div>
+              {lab ? (
+                <>
+                  <p class="lead-in">{lab.data.summary}</p>
+                  {lab.data.environment.length > 0 && <p class="small"><strong>You need:</strong> {lab.data.environment.join(', ')}</p>}
+                  <div class="prose"><LabContent /></div>
+                </>
+              ) : (
+                <p>The lab guide for this module is being written. You will build: {mod.build}.</p>
+              )}
+              <form class="done-form" method="post" action="/api/progress">
+                <input type="hidden" name="platform" value={platform.id} />
+                <input type="hidden" name="module" value={n} />
+                <input type="hidden" name="part" value="lab" />
+                <input type="hidden" name="done" value={labDone ? 'false' : 'true'} />
+                <button class:list={['btn', 'btn-sm', labDone ? 'btn-ghost' : 'btn-primary']} type="submit">{labDone ? 'Lab done (undo)' : 'Mark lab as done'}</button>
+              </form>
+            </section>
+
+            <section id="downloads" class="block card">
+              <h2 class="h-sm">Downloads</h2>
+              {documents.length === 0 ? <p class="muted">No downloads for this module yet.</p> : (
+                <ul class="files">
+                  {documents.map((d) => (
+                    <li><a href={`/api/files/${d.id}`} download>{d.title}</a> <span class="small muted">{d.filename} · {kb(d.size)}</span></li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          </>
+        )}
+
+        <nav class="pager" aria-label="Previous and next module">
+          {n > 1 ? <a class="btn btn-ghost btn-sm" href={`/learn/${platform.id}/${n - 1}`}>Previous: module {n - 1}</a> : <span></span>}
+          {n < total ? <a class="btn btn-ghost btn-sm" href={`/learn/${platform.id}/${n + 1}`}>Next: module {n + 1}</a> : <a class="btn btn-ghost btn-sm" href="/account">Back to my learning</a>}
+        </nav>
+      </div>
+    </div>
+  </div>
+</Base>
+<style>
+  .learn-grid { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 32px; align-items: start; }
+  .side { position: sticky; top: 90px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; max-height: calc(100vh - 110px); overflow: auto; }
+  .side ol { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 2px; }
+  .side a[aria-current] { background: var(--teal-50); color: var(--navy-800); font-weight: 700; }
+  .side li a { display: flex; gap: 6px; align-items: baseline; padding: 7px 8px; border-radius: 8px; font-size: 0.9rem; color: var(--ink); text-decoration: none; }
+  .side li a:hover { background: var(--bg-soft); }
+  .main h1 { font-size: clamp(1.6rem, 3vw, 2.2rem); }
+  .h-sm { font-size: 1.25rem; margin: 0; }
+  .jump { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 20px; }
+  .jump a { font-size: 0.85rem; font-weight: 600; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: #fff; text-decoration: none; color: var(--navy-800); }
+  .block { margin-bottom: 22px; scroll-margin-top: 90px; }
+  .block-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+  .lead-in { font-size: 1.05rem; color: var(--ink-soft); }
+  .obj-h { font-size: 1rem; margin-top: 8px; }
+  .video { margin: 0 0 16px; }
+  .frame { position: relative; aspect-ratio: 16 / 9; background: var(--navy-900); border-radius: var(--radius); overflow: hidden; }
+  .frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .mark { position: absolute; top: 12%; left: 8%; color: rgba(255, 255, 255, 0.28); font-size: 0.8rem; font-family: var(--mono); pointer-events: none; animation: drift 40s linear infinite alternate; }
+  @keyframes drift { 0% { top: 12%; left: 8%; } 33% { top: 70%; left: 55%; } 66% { top: 30%; left: 62%; } 100% { top: 78%; left: 10%; } }
+  @media (prefers-reduced-motion: reduce) { .mark { animation: none; } }
+  figcaption { margin-top: 8px; }
+  .video-empty { border: 1px dashed #b8c4d6; border-radius: var(--radius); padding: 28px; background: linear-gradient(135deg, #0b1f3a, #13305a); color: #dbe5f3; margin-bottom: 10px; }
+  .video-empty p { margin: 0; }
+  .done-form { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .files { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  .files a { font-weight: 700; }
+  .locked { border-color: var(--teal-500); }
+  .pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; }
+  .main .prose { max-width: none; }
+  @media (max-width: 900px) { .learn-grid { grid-template-columns: 1fr; } .side { position: static; max-height: none; } }
+</style>

@@ -1,0 +1,132 @@
+---
+import Base from '../../layouts/Base.astro';
+import Alerts from '../../components/Alerts.astro';
+import AccountTabs from '../../components/AccountTabs.astro';
+import { platforms } from '../../data/content';
+import { enrolledPlatforms, findProduct, formatMinor, percentComplete, progressFor } from '../../lib/courses';
+import type { OrderRow } from '../../lib/payments';
+
+export const prerender = false;
+
+const user = Astro.locals.user;
+if (!user) return Astro.redirect('/login?e=signin&next=/account');
+const db = Astro.locals.runtime.env.DB;
+
+const [enrolled, progress, orders] = await Promise.all([
+  enrolledPlatforms(db, user.id),
+  progressFor(db, user.id),
+  db.prepare('SELECT * FROM orders WHERE user_id = ?1 ORDER BY created_at DESC LIMIT 50').bind(user.id).all<OrderRow>(),
+]);
+
+const mine = platforms.filter((p) => enrolled.has(p.id) || user.role === 'admin');
+const others = platforms.filter((p) => !mine.includes(p));
+
+function nextModule(platformId: string, total: number): number {
+  for (let n = 1; n <= total; n++) {
+    const row = progress.find((r) => r.platform === platformId && r.module === n);
+    if (!row || !row.lesson_done_at || !row.lab_done_at) return n;
+  }
+  return 1;
+}
+
+// Returning from Stripe: the webhook may land a few seconds after the browser does.
+const orderParam = Astro.url.searchParams.get('order');
+const pending = orderParam && orders.results.find((o) => o.id === orderParam && o.status === 'created');
+const visibleOrders = orders.results.filter((o) => o.status !== 'created' || o.id === orderParam);
+const statusLabel: Record<string, string> = { created: 'Confirming', paid: 'Paid', failed: 'Not completed', refunded: 'Refunded' };
+const firstName = user.name.split(' ')[0];
+---
+<Base title="My learning" noindex user={user}>
+  <div class="portal">
+    <div class="container">
+      <div class="portal-head">
+        <div>
+          <p class="kicker">Signed in as {user.email}</p>
+          <h1>Welcome back, {firstName}</h1>
+        </div>
+        <form method="post" action="/api/auth/logout"><button class="btn btn-ghost btn-sm" type="submit">Sign out</button></form>
+      </div>
+      <AccountTabs current="learning" isAdmin={user.role === 'admin'} />
+      {pending
+        ? <p class="alert ok" role="status">Thank you. We are confirming your payment with the bank. This page will show your course as soon as it is confirmed; refresh in a minute. Your receipt will arrive by email.</p>
+        : <Alerts />}
+
+      <h2 class="h-sm">My courses</h2>
+      {mine.length === 0 ? (
+        <div class="card empty">
+          <p>You have not enrolled in a course yet. Module 1 of every course is free to try, with notes and a lab.</p>
+          <a class="btn btn-primary btn-sm" href="/courses">Browse courses</a>
+        </div>
+      ) : (
+        <div class="grid grid-2 course-list">
+          {mine.map((p) => {
+            const pct = percentComplete(p, progress);
+            const n = nextModule(p.id, p.curriculum.length);
+            const kinds = enrolled.get(p.id) ?? [];
+            return (
+              <article class="card course-card">
+                <div class="course-top">
+                  <span class="tag">{p.category}</span>
+                  <span class="kicker">{kinds.includes('live') ? 'Live batch + video' : user.role === 'admin' ? 'Admin view' : 'Self-paced video'}</span>
+                </div>
+                <h3>{p.name}</h3>
+                <div class={`meter meter-${pct}`} role="progressbar" aria-valuenow={pct} aria-valuemin="0" aria-valuemax="100" aria-label={`${pct}% complete`}><span></span></div>
+                <p class="small muted">{pct}% complete · {p.curriculum.length} modules</p>
+                <a class="btn btn-primary btn-sm" href={`/learn/${p.id}/${n}`}>{pct === 0 ? 'Start module 1' : `Continue with module ${n}`}</a>
+                <a class="btn btn-ghost btn-sm" href={`/learn/${p.id}`}>Course outline</a>
+              </article>
+            );
+          })}
+        </div>
+      )}
+
+      {others.length > 0 && (
+        <>
+          <h2 class="h-sm">Try a free module</h2>
+          <div class="grid grid-3">
+            {others.map((p) => (
+              <article class="card preview-card">
+                <h3>{p.short}</h3>
+                <p class="small muted">Module 1: {p.curriculum[0].title}</p>
+                <div class="btn-row">
+                  <a class="btn btn-ghost btn-sm" href={`/learn/${p.id}/1`}>Open free module</a>
+                  <a class="btn btn-primary btn-sm" href={`/checkout/selfpaced-${p.id}`}>Buy full course</a>
+                </div>
+              </article>
+            ))}
+          </div>
+        </>
+      )}
+
+      <h2 class="h-sm">Orders and receipts</h2>
+      {visibleOrders.length === 0 ? <p class="muted">No orders yet.</p> : (
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Order</th><th>Course</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+            <tbody>
+              {visibleOrders.map((o) => (
+                <tr>
+                  <td class="kicker">{o.id}</td>
+                  <td>{findProduct(o.product)?.title ?? o.product}</td>
+                  <td>{formatMinor(o.amount, o.currency)}</td>
+                  <td><span class={`status-dot ${o.status === 'paid' ? 'done' : o.status === 'created' ? 'half' : ''}`}></span>{statusLabel[o.status]}</td>
+                  <td>{(o.paid_at ?? o.created_at).slice(0, 10)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <p class="small muted">Need a GST invoice or a refund? Email <a href="mailto:info@shivshield.com">info@shivshield.com</a> with your order number. See the <a href="/refund-policy">refund policy</a>.</p>
+    </div>
+  </div>
+</Base>
+<style>
+  .h-sm { font-size: 1.3rem; margin: 28px 0 14px; }
+  .course-card { display: grid; gap: 10px; align-content: start; }
+  .course-card h3 { margin: 0; }
+  .course-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .course-card .btn { justify-self: start; }
+  .preview-card h3 { margin-bottom: 4px; }
+  .empty { max-width: 640px; }
+</style>

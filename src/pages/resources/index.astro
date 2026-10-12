@@ -1,0 +1,129 @@
+---
+import Base from '../../layouts/Base.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { platforms } from '../../data/content';
+import { longDate } from '../../data/format';
+import { allArticles, allResources, iso, readingMinutes, RESOURCE_KINDS, topicLabel } from '../../lib/library';
+
+const [resources, articles] = await Promise.all([allResources(), allArticles()]);
+const byKind = (k: keyof typeof RESOURCE_KINDS) => resources.filter((r) => r.data.kind === k);
+const sections = (['interview-questions', 'cheat-sheet', 'guide'] as const).map((k) => ({ key: k, ...RESOURCE_KINDS[k], items: byKind(k) })).filter((s) => s.items.length);
+const glossary = byKind('glossary')[0];
+const latest = articles.slice(0, 3);
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Free identity security resources',
+  url: 'https://shivshield.com/resources',
+  hasPart: resources.map((r) => ({ '@type': 'LearningResource', name: r.data.title, url: `https://shivshield.com/resources/${r.id}`, isAccessibleForFree: true })),
+};
+---
+<Base title="Free identity security resources" description="Free interview questions, cheat sheets, career guides and a glossary for Idira (formerly CyberArk), SailPoint, Okta, BeyondTrust and Microsoft Entra ID." schema={schema}>
+  <section class="page-hero">
+    <div class="container">
+      <p class="eyebrow">Free, no sign-up needed</p>
+      <h1>Identity security resources</h1>
+      <p class="lead">Everything we wish we had when we started: interview questions with model answers, one-page cheat sheets, career and lab guides, and a plain-English glossary.</p>
+      <nav class="jump" aria-label="Resource types">
+        {sections.map((s) => <a href={`#${s.anchor}`}>{s.label} <span>{s.items.length}</span></a>)}
+        {glossary && <a href="#glossary">Glossary</a>}
+        <a href="#free-modules">Free course modules</a>
+        <a href="/articles">Articles <span>{articles.length}</span></a>
+      </nav>
+    </div>
+  </section>
+
+  {sections.map((s, i) => (
+    <section class:list={['section', { alt: i % 2 === 1 }]} id={s.anchor}>
+      <div class="container">
+        <div class="section-head">
+          <h2>{s.label}</h2>
+          <p class="muted">{s.blurb}</p>
+        </div>
+        <div class="grid grid-3">
+          {s.items.map((r) => (
+            <a class="card res-card" href={`/resources/${r.id}`}>
+              <span class="kicker">{topicLabel(r.data.platform)} · {readingMinutes(r.body)} min read</span>
+              <h3>{r.data.title}</h3>
+              <p class="small muted">{r.data.description}</p>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  ))}
+
+  {glossary && (
+    <section class="section" id="glossary">
+      <div class="container">
+        <a class="card glossary-card" href={`/resources/${glossary.id}`}>
+          <div>
+            <span class="kicker">Glossary</span>
+            <h2>{glossary.data.title}</h2>
+            <p class="muted">{glossary.data.description}</p>
+          </div>
+          <span class="btn btn-primary">Open the glossary</span>
+        </a>
+      </div>
+    </section>
+  )}
+
+  <section class="section alt" id="free-modules">
+    <div class="container">
+      <div class="section-head">
+        <h2>Try a course module free</h2>
+        <p class="muted">Create a free account to open module 1 of any course: the learning notes, the practice lab and the video when it is published.</p>
+      </div>
+      <div class="grid grid-3">
+        {platforms.map((p) => (
+          <div class="card mod-card">
+            <span class="kicker">{p.category} · Module 1</span>
+            <h3>{p.curriculum[0].title}</h3>
+            <p class="small muted">{p.short}</p>
+            <a class="btn btn-ghost btn-sm" href={`/register?next=${encodeURIComponent(`/learn/${p.id}/1`)}`}>Open free module</a>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head row-head">
+        <h2>Latest articles</h2>
+        <a href="/articles">All articles</a>
+      </div>
+      <div class="grid grid-3">
+        {latest.map((a) => (
+          <a class="card res-card" href={`/articles/${a.id}`}>
+            <span class="kicker">{topicLabel(a.data.platform)} · {longDate(iso(a.data.date))}</span>
+            <h3>{a.data.title}</h3>
+            <p class="small muted">{a.data.description}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+  <CtaBand />
+</Base>
+<style>
+  .page-hero .lead { font-size: 1.15rem; color: #c7d3e6; max-width: 760px; }
+  .jump { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 22px; }
+  .jump a { color: #fff; text-decoration: none; font-weight: 600; font-size: 0.9rem; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.06); }
+  .jump a:hover { background: rgba(255, 255, 255, 0.14); }
+  .jump span { color: var(--amber-500); margin-left: 4px; }
+  .alt { background: var(--bg-soft); }
+  .res-card { display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: var(--ink); }
+  .res-card h3 { margin: 0; color: var(--navy-800); font-size: 1.08rem; }
+  .res-card p { margin: 0; }
+  .res-card:hover h3 { text-decoration: underline; }
+  .glossary-card { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; text-decoration: none; color: var(--ink); padding: 32px; background: linear-gradient(135deg, var(--navy-800), var(--navy-700)); border: 0; }
+  .glossary-card h2 { color: #fff; margin: 6px 0; }
+  .glossary-card .muted, .glossary-card .kicker { color: #c7d3e6; }
+  .glossary-card p { margin: 0; }
+  .mod-card { display: flex; flex-direction: column; gap: 6px; }
+  .mod-card h3 { margin: 0; font-size: 1.05rem; }
+  .mod-card p { margin: 0 0 8px; }
+  .mod-card .btn { align-self: flex-start; margin-top: auto; }
+  .row-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+</style>

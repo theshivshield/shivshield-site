@@ -9,3 +9,13 @@
     nav.classList.toggle('open', !open);
   });
 })();
+
+// Static pages cannot know who is signed in; a non-secret hint cookie switches the label.
+(function () {
+  if (!/(?:^|;\s*)(?:__Host-)?ss_signed_in=1/.test(document.cookie)) return;
+  document.querySelectorAll('[data-account-link]').forEach(function (a) {
+    a.textContent = 'My learning';
+    a.setAttribute('href', '/account');
+    a.classList.add('signed-in');
+  });
+})();

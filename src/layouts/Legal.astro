@@ -1,0 +1,20 @@
+---
+import Base from './Base.astro';
+import { site } from '../data/content';
+import { longDate } from '../data/format';
+const { frontmatter } = Astro.props;
+---
+<Base title={frontmatter.title} description={frontmatter.description}>
+  <section class="page-hero">
+    <div class="container">
+      <h1>{frontmatter.title}</h1>
+      <p class="lead">Last updated {longDate(site.lastPolicyUpdate)}</p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container prose">
+      <p class="placeholder-note">Draft for review by ShivShield's legal adviser before launch.</p>
+      <slot />
+    </div>
+  </section>
+</Base>

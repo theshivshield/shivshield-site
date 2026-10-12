@@ -1,0 +1,12 @@
+{
+  "name": "Alok",
+  "role": "Founder and lead trainer",
+  "photo": "",
+  "years": "11+",
+  "linkedin": "",
+  "summary": "Alok has spent more than 11 years implementing and supporting privileged access management in production environments. He teaches the way he works: build it in a lab, break it, fix it, and understand why.",
+  "certifications": [
+    { "name": "CyberArk certifications (to be listed)", "url": "" }
+  ],
+  "placeholder": true
+}

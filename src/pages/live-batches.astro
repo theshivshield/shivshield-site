@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import BatchTable from '../components/BatchTable.astro';
+import CtaBand from '../components/CtaBand.astro';
+---
+<Base title="Upcoming Live Batches" description="Upcoming live batches for Idira (formerly CyberArk), BeyondTrust, SailPoint, Okta and Entra ID training, with IST, UK and US times.">
+  <section class="page-hero">
+    <div class="container">
+      <span class="eyebrow">Live batches</span>
+      <h1>Upcoming live batches</h1>
+      <p class="lead">Small batches, a named trainer and a fixed schedule. Times are in IST, with UK and US Eastern times alongside.</p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container">
+      <BatchTable />
+      <div class="grid grid-3 notes">
+        <div class="card"><h3>Small batches</h3><p class="muted small">Up to 15 students, so there is time for your questions and your lab.</p></div>
+        <div class="card"><h3>Miss a class?</h3><p class="muted small">Every class is recorded and shared the same day. Recordings are yours for life.</p></div>
+        <div class="card"><h3>Refund window</h3><p class="muted small">Change your mind before the third class and get a full refund. <a href="/refund-policy">Read the policy</a>.</p></div>
+      </div>
+    </div>
+  </section>
+  <CtaBand />
+</Base>
+<style>.notes { margin-top: 36px; }</style>

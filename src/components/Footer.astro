@@ -1,0 +1,67 @@
+---
+import Logo from './Logo.astro';
+import { site, platforms } from '../data/content';
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="container">
+    <div class="cols">
+      <div class="about">
+        <Logo light />
+        <p>{site.tagline}. Live and self-paced training, corporate programmes and consulting in identity security.</p>
+        <p class="contact">
+          <a href={`mailto:${site.email}`}>{site.email}</a><br />
+          {site.location}
+        </p>
+      </div>
+      <div>
+        <p class="head">Courses</p>
+        <ul>
+          {platforms.map((p) => <li><a href={`/${p.slug}`}>{p.name}</a></li>)}
+          <li><a href="/courses">All courses and prices</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="head">ShivShield</p>
+        <ul>
+          <li><a href="/live-batches">Live batches</a></li>
+          <li><a href="/corporate">Corporate training and consulting</a></li>
+          <li><a href="/blog">Blog and guides</a></li>
+          <li><a href="/about">About</a></li>
+          <li><a href="/book-demo">Book a free demo</a></li>
+          <li><a href="/contact">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="head">Policies</p>
+        <ul>
+          <li><a href="/refund-policy">Refund policy</a></li>
+          <li><a href="/privacy-policy">Privacy policy</a></li>
+          <li><a href="/terms">Terms and conditions</a></li>
+          <li><a href="/security">Security</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="disclaimer">
+      Idira, CyberArk, SailPoint, Okta, BeyondTrust, Microsoft and Entra are trademarks of their respective owners. ShivShield is an
+      independent training provider and is not affiliated with, endorsed by or a partner of these companies. Course names refer to the
+      products taught.
+    </p>
+    <p class="copy">© {year} {site.legalName}. All rights reserved.</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer { background: var(--navy-900); color: #b9c6db; padding: 56px 0 28px; font-size: 0.95rem; }
+  .cols { display: grid; grid-template-columns: 1.4fr 1fr 1fr 0.8fr; gap: 32px; }
+  .about p { margin-top: 14px; }
+  .head { color: #fff; font-weight: 700; margin-bottom: 10px; }
+  ul { list-style: none; padding: 0; margin: 0; }
+  li { margin-bottom: 8px; }
+  a { color: #b9c6db; text-decoration: none; }
+  a:hover { color: #fff; text-decoration: underline; }
+  .disclaimer { border-top: 1px solid rgba(255, 255, 255, 0.1); margin-top: 36px; padding-top: 22px; font-size: 0.82rem; color: #8193ad; }
+  .copy { font-size: 0.82rem; color: #8193ad; margin: 0; }
+  @media (max-width: 860px) { .cols { grid-template-columns: 1fr 1fr; } .about { grid-column: 1 / -1; } }
+  @media (max-width: 480px) { .cols { grid-template-columns: 1fr; } }
+</style>

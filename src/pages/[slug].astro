@@ -1,0 +1,274 @@
+---
+import Base from '../layouts/Base.astro';
+import BatchTable from '../components/BatchTable.astro';
+import TrainerCard from '../components/TrainerCard.astro';
+import FaqList from '../components/FaqList.astro';
+import CtaBand from '../components/CtaBand.astro';
+import PlatformCard from '../components/PlatformCard.astro';
+import { platforms, platformById, batches, site, whatsappLink, type Platform } from '../data/content';
+import { inr, usd, longDate } from '../data/format';
+
+export function getStaticPaths() {
+  return platforms.map((p) => ({ params: { slug: p.slug }, props: { platform: p } }));
+}
+
+const { platform: p } = Astro.props as { platform: Platform };
+const next = batches.find((b) => b.platform === p.id);
+const related = p.related.map(platformById);
+const selfPacedHref = site.courseStoreUrl || `/book-demo?course=${p.id}`;
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Course',
+    name: p.tagline,
+    description: p.intro,
+    provider: { '@type': 'Organization', name: 'ShivShield', sameAs: 'https://shivshield.com' },
+    inLanguage: 'en',
+    offers: [
+      { '@type': 'Offer', category: 'Paid', price: p.live.priceInr, priceCurrency: 'INR' },
+      { '@type': 'Offer', category: 'Paid', price: p.live.priceUsd, priceCurrency: 'USD' },
+    ],
+    hasCourseInstance: [
+      { '@type': 'CourseInstance', courseMode: 'Online', courseWorkload: `PT${p.live.hours}H`, ...(next ? { startDate: next.start } : {}) },
+      { '@type': 'CourseInstance', courseMode: 'Online', courseWorkload: `PT${p.selfPaced.hours}H` },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: p.faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Courses', item: 'https://shivshield.com/courses' },
+      { '@type': 'ListItem', position: 2, name: p.name, item: `https://shivshield.com/${p.slug}` },
+    ],
+  },
+];
+---
+<Base
+  title={`${p.tagline}: Live and Self-Paced | ShivShield`}
+  description={`${p.tagline}. ${p.live.hours}-hour live course with labs (${inr(p.live.priceInr)} / ${usd(p.live.priceUsd)}) or self-paced (${inr(p.selfPaced.priceInr)}). Free demo class.`}
+  schema={schema}
+>
+  <section class="page-hero">
+    <div class="container">
+      <p class="breadcrumb"><a href="/courses">Courses</a> / {p.name}</p>
+      <span class="eyebrow">{p.category} training</span>
+      <h1>{p.tagline}</h1>
+      <p class="lead">{p.audience} {p.intro}</p>
+      <ul class="facts">
+        <li><strong>{p.live.hours} hours</strong> live</li>
+        <li><strong>{p.live.labHours} hours</strong> of labs</li>
+        <li><strong>Recordings</strong> for life</li>
+        <li>Prepares for <strong>{p.certification}</strong></li>
+      </ul>
+      <div class="btn-row">
+        <a class="btn btn-primary" href={`/book-demo?course=${p.id}`}>Book a free demo</a>
+        <a class="btn btn-secondary" href="#formats">See prices</a>
+      </div>
+    </div>
+  </section>
+
+  <nav class="jump" aria-label="On this page">
+    <div class="container">
+      <a href="#formats">Prices</a><a href="#batches">Batches</a><a href="#curriculum">Curriculum</a><a href="#trainer">Trainer</a><a href="#requirements">Requirements</a><a href="#faqs">FAQs</a>
+    </div>
+  </nav>
+
+  {p.vendorNote && (
+    <div class="container"><p class="vendor-note">{p.vendorNote}</p></div>
+  )}
+
+  <section class="section" id="formats">
+    <div class="container">
+      <div class="section-head">
+        <h2>Choose how you learn</h2>
+        <p>Same syllabus, three ways to take it. Prices are in rupees for India and US dollars everywhere else.</p>
+      </div>
+      <div class="grid grid-3 formats">
+        <div class="card format featured">
+          <span class="tag">Most popular</span>
+          <h3>Live instructor-led</h3>
+          <p class="muted small">{p.live.hours} hours with {p.live.labHours} hours of labs{next ? `. Next batch ${longDate(next.start)}` : ''}</p>
+          <p class="price">{inr(p.live.priceInr)} <small>/ {usd(p.live.priceUsd)}</small></p>
+          <p class="small muted">Two instalments or EMI available</p>
+          <ul class="check-list small">{p.live.includes.map((i) => <li>{i}</li>)}</ul>
+          <a class="btn btn-primary btn-block" href={`/book-demo?course=${p.id}${p.trainer === 'partner' ? '&waitlist=1' : ''}`}>
+            {p.trainer === 'partner' ? 'Join the waitlist' : 'Book a demo, then enrol'}
+          </a>
+        </div>
+        <div class="card format">
+          <h3>Self-paced</h3>
+          <p class="muted small">{p.selfPaced.hours} hours of recorded lessons</p>
+          <p class="price">{inr(p.selfPaced.priceInr)} <small>/ {usd(p.selfPaced.priceUsd)}</small></p>
+          <p class="small muted">Start today, learn at your own pace</p>
+          <ul class="check-list small">{p.selfPaced.includes.map((i) => <li>{i}</li>)}</ul>
+          <a class="btn btn-secondary btn-block" href={selfPacedHref}>{site.courseStoreUrl ? 'Buy self-paced' : 'Get early access'}</a>
+        </div>
+        <div class="card format">
+          <h3>Corporate</h3>
+          <p class="muted small">For teams of 5 or more</p>
+          <p class="price">By quote</p>
+          <p class="small muted">Private batch, on-site or remote</p>
+          <ul class="check-list small">
+            <li>Syllabus tailored to your environment</li>
+            <li>Schedule that fits your team</li>
+            <li>Progress reports for managers</li>
+            <li>Optional implementation help</li>
+          </ul>
+          <a class="btn btn-secondary btn-block" href="/corporate#quote">Get a team quote</a>
+        </div>
+      </div>
+      <p class="entry small">
+        Just preparing for interviews? The <strong>{p.entry.title}</strong> is {inr(p.entry.priceInr)} / {usd(p.entry.priceUsd)}.
+        <a href={site.courseStoreUrl || `/book-demo?course=${p.id}`}>Get it here</a>.
+      </p>
+    </div>
+  </section>
+
+  <section class="section soft" id="batches">
+    <div class="container">
+      <div class="section-head"><h2>Upcoming batches</h2></div>
+      <BatchTable platform={p.id} />
+    </div>
+  </section>
+
+  <section class="section" id="curriculum">
+    <div class="container two-col">
+      <div>
+        <div class="section-head">
+          <h2>Curriculum</h2>
+          <p>{p.curriculum.length} modules, {p.live.hours} hours. Every module ends with something you build in the lab.</p>
+        </div>
+        {p.curriculum.map((m, i) => (
+          <details class="acc" open={i === 0}>
+            <summary>
+              <span class="mod-num">Module {i + 1}</span> {m.title} <span class="mod-hours">{m.hours} hrs</span>
+            </summary>
+            <div class="acc-body">
+              <ul>{m.topics.map((t) => <li>{t}</li>)}</ul>
+              <p class="build"><strong>You build:</strong> {m.build}</p>
+            </div>
+          </details>
+        ))}
+      </div>
+      <aside class="side">
+        <div class="card sticky">
+          <h3>Products covered</h3>
+          <ul class="check-list small">{p.products.map((x) => <li>{x}</li>)}</ul>
+          <h3>Roles this leads to</h3>
+          <ul class="check-list small">{p.roles.map((x) => <li>{x}</li>)}</ul>
+          <a class="btn btn-primary btn-block" href={`/book-demo?course=${p.id}`}>Book a free demo</a>
+          {site.whatsapp && (
+            <a class="wa-link" href={whatsappLink(`Hi ShivShield, I'm interested in the ${p.tagline} course.`)} target="_blank" rel="noopener">Ask on WhatsApp</a>
+          )}
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section soft" id="trainer">
+    <div class="container narrow">
+      {p.trainer === 'alok' ? (
+        <TrainerCard />
+      ) : (
+        <div class="card">
+          <span class="eyebrow">Your trainer</span>
+          <h3>A certified {p.name} practitioner</h3>
+          <p class="muted">
+            This course is taught by a partner trainer who implements {p.name} for clients. We name the trainer, with their
+            certifications and LinkedIn profile, before the batch opens, and you meet them in the free demo class.
+          </p>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <section class="section" id="requirements">
+    <div class="container grid grid-2">
+      <div>
+        <h2>Before you start</h2>
+        <ul class="check-list">{p.prerequisites.map((x) => <li>{x}</li>)}</ul>
+      </div>
+      <div>
+        <h2>Lab setup</h2>
+        <p>{p.labSetup}</p>
+        <h3>Certificate</h3>
+        <p class="muted">
+          You receive a ShivShield certificate of completion. The course also prepares you for the {p.certification}, which
+          you book with the vendor. ShivShield is not an official {p.name} training partner.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section soft" id="faqs">
+    <div class="container narrow">
+      <div class="section-head"><h2>Frequently asked questions</h2></div>
+      <FaqList faqs={p.faqs} />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head"><h2>Often learned together</h2></div>
+      <div class="grid grid-2">{related.map((r) => <PlatformCard platform={r} />)}</div>
+    </div>
+  </section>
+
+  <CtaBand course={p.id} title={`Try a free ${p.short} demo class`} />
+
+  <div class="mobile-bar">
+    <div><strong>{inr(p.live.priceInr)}</strong><span>{usd(p.live.priceUsd)} · live</span></div>
+    <a class="btn btn-primary" href={`/book-demo?course=${p.id}`}>Free demo</a>
+  </div>
+</Base>
+
+<style>
+  .facts { list-style: none; display: flex; flex-wrap: wrap; gap: 10px; padding: 0; margin: 0 0 28px; }
+  .facts li { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 999px; padding: 6px 14px; font-size: 0.92rem; color: #c7d3e6; }
+  .facts strong { color: #fff; }
+  .jump { position: sticky; top: 70px; z-index: 30; background: #fff; border-bottom: 1px solid var(--line); }
+  .jump .container { display: flex; gap: 6px; overflow-x: auto; white-space: nowrap; }
+  .jump a { padding: 14px 10px; color: var(--ink-soft); font-weight: 600; text-decoration: none; font-size: 0.93rem; }
+  .jump a:hover { color: var(--teal-600); }
+  .vendor-note { margin: 24px 0 0; padding: 12px 16px; background: var(--teal-50); border-radius: 10px; font-size: 0.93rem; }
+  .formats .format { display: flex; flex-direction: column; }
+  .formats .tag { align-self: flex-start; margin-bottom: 8px; }
+  .formats .format .btn { margin-top: auto; }
+  .formats .featured { border: 2px solid var(--teal-500); }
+  .price { margin: 10px 0 2px; }
+  .entry { margin-top: 22px; color: var(--ink-soft); }
+  .two-col { display: grid; grid-template-columns: 1fr 340px; gap: 40px; align-items: start; }
+  .sticky { position: sticky; top: 140px; }
+  .sticky h3 { font-size: 1rem; margin-top: 4px; }
+  .wa-link { display: block; text-align: center; margin-top: 12px; font-weight: 600; }
+  .mod-num { display: inline-block; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--teal-600); margin-right: 6px; }
+  .mod-hours { float: right; font-weight: 500; font-size: 0.85rem; color: var(--ink-soft); margin-right: 8px; }
+  .acc-body ul { margin: 0 0 10px; padding-left: 1.2em; }
+  .build { margin: 0; color: var(--ink); }
+  .narrow { max-width: 900px; }
+  .mobile-bar { display: none; }
+  @media (max-width: 960px) {
+    .two-col { grid-template-columns: 1fr; }
+    .sticky { position: static; }
+  }
+  @media (max-width: 640px) {
+    .jump { top: 70px; }
+    .mod-hours { float: none; display: block; margin-top: 2px; }
+    .mobile-bar {
+      display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
+      background: #fff; border-top: 1px solid var(--line); padding: 10px 16px; gap: 12px;
+      align-items: center; justify-content: space-between; box-shadow: 0 -6px 20px rgba(7, 20, 40, 0.08);
+    }
+    .mobile-bar div { display: grid; line-height: 1.25; }
+    .mobile-bar span { font-size: 0.8rem; color: var(--ink-soft); }
+    .mobile-bar .btn { padding: 11px 18px; }
+    :global(.wa-float) { bottom: 84px !important; }
+    :global(footer) { padding-bottom: 90px !important; }
+  }
+</style>

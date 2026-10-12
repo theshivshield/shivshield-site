@@ -1,0 +1,88 @@
+---
+import Base from '../layouts/Base.astro';
+import LeadForm from '../components/LeadForm.astro';
+import { platforms } from '../data/content';
+
+const services = [
+  {
+    title: 'Team training',
+    text: 'A private batch for your team on any of our five platforms, with the syllabus tailored to your environment, version and use cases.',
+    points: ['On-site in India or remote anywhere', 'Schedule around your team', 'Progress reports for managers'],
+  },
+  {
+    title: 'Implementation',
+    text: 'Plan and deploy Idira (formerly CyberArk) or BeyondTrust PAM, or connect SailPoint, Okta and Entra ID, with knowledge transfer to your team.',
+    points: ['Architecture and design', 'Installation and onboarding', 'Runbooks and handover'],
+  },
+  {
+    title: 'Health check and upgrade',
+    text: 'A fixed-scope review of an existing PAM deployment, with a written report of risks, misconfigurations and an upgrade plan.',
+    points: ['PAM health check in 5 working days', 'Prioritised findings', 'Upgrade path and effort estimate'],
+  },
+  {
+    title: 'Managed support',
+    text: 'A monthly retainer for your PAM platform: troubleshooting, onboarding requests and upgrades, with response times agreed in writing.',
+    points: ['Business-hours support in IST', 'Agreed response times', 'Monthly service report'],
+  },
+];
+---
+<Base title="Corporate Identity Security Training and Consulting" description="Team training, PAM implementation, health checks and managed support for Idira (formerly CyberArk), BeyondTrust, SailPoint, Okta and Entra ID.">
+  <section class="page-hero">
+    <div class="container">
+      <span class="eyebrow">For companies and system integrators</span>
+      <h1>Train your team. Fix your deployment.</h1>
+      <p class="lead">Practitioner-led team training and consulting for {platforms.map((p) => p.short).join(', ')}.</p>
+      <div class="btn-row"><a class="btn btn-primary" href="#quote">Request a call</a></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container grid grid-2">
+      {services.map((s) => (
+        <div class="card">
+          <h3>{s.title}</h3>
+          <p class="muted">{s.text}</p>
+          <ul class="check-list small">{s.points.map((x) => <li>{x}</li>)}</ul>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="section soft">
+    <div class="container grid grid-2">
+      <div>
+        <h2>How an engagement works</h2>
+        <ol class="flow">
+          <li><strong>Call.</strong> A 30-minute call to understand your environment and goals.</li>
+          <li><strong>Proposal.</strong> A written scope, timeline and fixed price within two working days.</li>
+          <li><strong>Delivery.</strong> Work under a confidentiality agreement, with least-privilege access to your systems.</li>
+          <li><strong>Handover.</strong> Documentation and knowledge transfer so your team can run it.</li>
+        </ol>
+      </div>
+      <div>
+        <h2>How we treat your data</h2>
+        <ul class="check-list">
+          <li>We sign your NDA or provide ours before any technical discussion.</li>
+          <li>We use your accounts and your remote access tools, never shared credentials.</li>
+          <li>We keep no copies of your configuration or data after the engagement.</li>
+          <li>Training labs use our own cloud environment, never your production systems.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="quote">
+    <div class="container narrow">
+      <div class="section-head">
+        <h2>Request a call</h2>
+        <p>Tell us what you need and we will reply within one working day.</p>
+      </div>
+      <LeadForm kind="corporate" submitLabel="Request a call" />
+    </div>
+  </section>
+</Base>
+<style>
+  .flow { padding-left: 1.2em; }
+  .flow li { margin-bottom: 10px; }
+  .narrow { max-width: 760px; }
+</style>

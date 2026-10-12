@@ -1,0 +1,178 @@
+{
+  "order": 2,
+  "id": "beyondtrust",
+  "slug": "beyondtrust-training",
+  "name": "BeyondTrust",
+  "short": "BeyondTrust",
+  "category": "PAM",
+  "vendorNote": "BeyondTrust is a leading PAM platform used widely by banks, healthcare and service providers.",
+  "tagline": "BeyondTrust PAM Training",
+  "audience": "For administrators and engineers who run or will run BeyondTrust in production.",
+  "intro": "Learn BeyondTrust Password Safe, Endpoint Privilege Management and Privileged Remote Access from someone who has deployed them. You set up BeyondInsight, discover and onboard accounts, write Smart Rules and lock down endpoints in a hands-on lab.",
+  "products": [
+    "Password Safe",
+    "Endpoint Privilege Management (Windows and Mac)",
+    "Privileged Remote Access",
+    "BeyondInsight"
+  ],
+  "roles": [
+    "PAM Engineer",
+    "BeyondTrust Administrator",
+    "Endpoint Security Engineer",
+    "IAM Consultant"
+  ],
+  "certification": "BeyondTrust product certifications",
+  "trainer": "alok",
+  "live": {
+    "title": "BeyondTrust PAM: Live Instructor-Led",
+    "hours": 40,
+    "labHours": 20,
+    "priceInr": 24999,
+    "priceUsd": 399,
+    "includes": [
+      "Live classes on Zoom with recordings, yours for life",
+      "Cloud lab access for the length of the batch plus 30 days",
+      "Interview preparation and a resume review",
+      "ShivShield certificate of completion",
+      "WhatsApp group with the trainer for questions between classes"
+    ]
+  },
+  "selfPaced": {
+    "title": "BeyondTrust PAM: Self-Paced",
+    "hours": 25,
+    "priceInr": 7999,
+    "priceUsd": 129,
+    "includes": [
+      "Recorded lessons you can watch at your own pace",
+      "Lab guide to build the same environment yourself",
+      "Lifetime access, including updates",
+      "ShivShield certificate of completion"
+    ]
+  },
+  "entry": {
+    "title": "BeyondTrust Interview Q&A Pack",
+    "priceInr": 499,
+    "priceUsd": 9
+  },
+  "prerequisites": [
+    "Windows Server and Active Directory basics",
+    "Basic networking and SQL Server awareness",
+    "No prior BeyondTrust experience needed"
+  ],
+  "labSetup": "We provide a cloud lab with the servers you need. Your laptop only needs a browser and a remote desktop client.",
+  "curriculum": [
+    {
+      "title": "PAM concepts and the BeyondTrust platform",
+      "hours": 3,
+      "topics": [
+        "Password Safe, EPM and PRA at a glance",
+        "BeyondInsight as the central console",
+        "Deployment options: on-premises, appliance and cloud"
+      ],
+      "build": "A deployment plan for your lab"
+    },
+    {
+      "title": "BeyondInsight setup",
+      "hours": 5,
+      "topics": [
+        "Installation and initial configuration",
+        "Users, groups and roles",
+        "Active Directory integration",
+        "Workgroups and assets"
+      ],
+      "build": "A working BeyondInsight console"
+    },
+    {
+      "title": "Discovery and Smart Rules",
+      "hours": 5,
+      "topics": [
+        "Discovery scans",
+        "Smart Rules for assets and accounts",
+        "Automatic onboarding"
+      ],
+      "build": "Smart Rules that onboard accounts automatically"
+    },
+    {
+      "title": "Password Safe",
+      "hours": 8,
+      "topics": [
+        "Managed systems and managed accounts",
+        "Password rotation policies",
+        "Access requests and approvals",
+        "Session monitoring and recording"
+      ],
+      "build": "Rotated passwords and recorded sessions"
+    },
+    {
+      "title": "Endpoint Privilege Management",
+      "hours": 7,
+      "topics": [
+        "Policy editor and application groups",
+        "Removing local admin rights safely",
+        "Windows and Mac policies",
+        "Reporting"
+      ],
+      "build": "An EPM policy that removes admin rights without breaking work"
+    },
+    {
+      "title": "Privileged Remote Access",
+      "hours": 4,
+      "topics": [
+        "Jump clients and jumpoints",
+        "Vendor access",
+        "Session policies"
+      ],
+      "build": "Secure vendor access to a lab server"
+    },
+    {
+      "title": "Troubleshooting and operations",
+      "hours": 4,
+      "topics": [
+        "Logs and common errors",
+        "Backup and upgrades",
+        "Health checks"
+      ],
+      "build": "Fixes for broken lab components"
+    },
+    {
+      "title": "Interview preparation",
+      "hours": 4,
+      "topics": [
+        "Mock interview questions",
+        "BeyondTrust versus Idira comparisons interviewers ask",
+        "Resume review"
+      ],
+      "build": "Your updated resume"
+    }
+  ],
+  "faqs": [
+    {
+      "q": "Can I attend a class before paying?",
+      "a": "Yes. Book a free demo class and you will meet the trainer, see the lab, and ask questions before you decide."
+    },
+    {
+      "q": "What if I miss a live class?",
+      "a": "Every class is recorded and shared the same day, and you can ask about it in the batch WhatsApp group or at the start of the next class."
+    },
+    {
+      "q": "Can I pay in instalments?",
+      "a": "Yes. Live batches can be paid in two instalments, or with EMI through Razorpay on eligible cards. Overseas students pay in US dollars by card."
+    },
+    {
+      "q": "What is the refund policy?",
+      "a": "If the course is not right for you, ask for a full refund before your third live class. The full terms are on the refund policy page."
+    },
+    {
+      "q": "Is the certificate an official vendor certification?",
+      "a": "No. You receive a ShivShield certificate of completion. The course also prepares you for the vendor exam named on this page, which you book and pay for with the vendor."
+    },
+    {
+      "q": "Do you guarantee a job?",
+      "a": "No one honestly can. We prepare you for interviews with mock questions and a resume review, and we share openings we hear about in the alumni group."
+    }
+  ],
+  "related": [
+    "idira",
+    "entra"
+  ]
+}

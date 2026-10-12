@@ -1,0 +1,205 @@
+{
+  "order": 1,
+  "id": "idira",
+  "slug": "idira-cyberark-training",
+  "name": "Idira (formerly CyberArk)",
+  "short": "Idira (CyberArk)",
+  "category": "PAM",
+  "vendorNote": "Palo Alto Networks renamed CyberArk as Idira in May 2026. The products and skills are the same, so job listings still ask for \"CyberArk\".",
+  "tagline": "Idira (formerly CyberArk) PAM Training",
+  "audience": "For system administrators and security engineers moving into privileged access management.",
+  "intro": "Install, configure and run Idira (formerly CyberArk) Privileged Access Manager the way real teams do. You build a full lab: Vault, PVWA, CPM and PSM, then onboard accounts, rotate passwords, record sessions and troubleshoot the errors you will meet at work.",
+  "products": [
+    "Privileged Access Manager (Self-Hosted)",
+    "Privilege Cloud",
+    "Endpoint Privilege Manager (EPM)",
+    "Secrets Manager (Conjur)"
+  ],
+  "roles": [
+    "PAM Engineer",
+    "CyberArk / Idira Administrator",
+    "Privileged Access Analyst",
+    "IAM Consultant"
+  ],
+  "certification": "CyberArk Defender and Sentry (PAM) exams",
+  "trainer": "alok",
+  "live": {
+    "title": "Idira (formerly CyberArk) PAM: Live Instructor-Led",
+    "hours": 50,
+    "labHours": 25,
+    "priceInr": 27999,
+    "priceUsd": 449,
+    "includes": [
+      "Live classes on Zoom with recordings, yours for life",
+      "Cloud lab access for the length of the batch plus 30 days",
+      "Interview preparation and a resume review",
+      "ShivShield certificate of completion",
+      "WhatsApp group with the trainer for questions between classes"
+    ]
+  },
+  "selfPaced": {
+    "title": "Idira (formerly CyberArk) PAM: Self-Paced",
+    "hours": 30,
+    "priceInr": 9999,
+    "priceUsd": 149,
+    "includes": [
+      "Recorded lessons you can watch at your own pace",
+      "Lab guide to build the same environment yourself",
+      "Lifetime access, including updates",
+      "ShivShield certificate of completion"
+    ]
+  },
+  "entry": {
+    "title": "Idira (CyberArk) Interview Q&A Pack",
+    "priceInr": 499,
+    "priceUsd": 9
+  },
+  "prerequisites": [
+    "Comfortable with Windows Server and Active Directory basics",
+    "Basic networking: DNS, ports, firewalls",
+    "No prior CyberArk or Idira experience needed"
+  ],
+  "labSetup": "We provide a cloud lab with Windows servers ready for the install, so your laptop only needs a browser and a remote desktop client. 8 GB of RAM and a stable internet connection are enough.",
+  "curriculum": [
+    {
+      "title": "PAM fundamentals and the Idira architecture",
+      "hours": 3,
+      "topics": [
+        "Why privileged accounts are targeted",
+        "Vault, PVWA, CPM, PSM and PSMP and how they talk",
+        "Self-hosted versus Privilege Cloud",
+        "What changed with the Idira rename"
+      ],
+      "build": "An architecture diagram of your lab"
+    },
+    {
+      "title": "Installing and hardening the Digital Vault",
+      "hours": 5,
+      "topics": [
+        "Server preparation and hardening",
+        "Master and Administrator keys",
+        "Vault installation and the PrivateArk client",
+        "DR Vault concepts"
+      ],
+      "build": "A working, hardened Vault"
+    },
+    {
+      "title": "PVWA and CPM installation",
+      "hours": 5,
+      "topics": [
+        "PVWA installation and IIS",
+        "CPM installation and registration",
+        "LDAP integration with Active Directory",
+        "Load balancing and high availability options"
+      ],
+      "build": "PVWA and CPM connected to your Vault and AD"
+    },
+    {
+      "title": "Safes, users and the Master Policy",
+      "hours": 4,
+      "topics": [
+        "Safe design and naming",
+        "Safe members and permissions",
+        "Master Policy rules and exceptions",
+        "Dual control and exclusive access"
+      ],
+      "build": "A safe model for a sample company"
+    },
+    {
+      "title": "Platforms and account onboarding",
+      "hours": 6,
+      "topics": [
+        "Windows domain, local and Unix platforms",
+        "Password change, verify and reconcile",
+        "Logon and reconcile accounts",
+        "Bulk onboarding and Accounts Discovery"
+      ],
+      "build": "Onboarded Windows and Linux accounts with automatic rotation"
+    },
+    {
+      "title": "Privileged Session Manager (PSM)",
+      "hours": 6,
+      "topics": [
+        "PSM installation and hardening",
+        "Connection components",
+        "Session recording and live monitoring",
+        "PSM for SSH (PSMP)"
+      ],
+      "build": "Recorded RDP and SSH sessions through PSM"
+    },
+    {
+      "title": "Threat analytics and Privilege Cloud",
+      "hours": 4,
+      "topics": [
+        "Privileged Threat Analytics use cases",
+        "Privilege Cloud components and connectors",
+        "Identity, SSO and MFA for PAM users"
+      ],
+      "build": "A Privilege Cloud connector walkthrough"
+    },
+    {
+      "title": "Endpoint Privilege Manager and Secrets Manager",
+      "hours": 4,
+      "topics": [
+        "EPM policies and least privilege on endpoints",
+        "Secrets Manager (Conjur) concepts for applications and DevOps"
+      ],
+      "build": "An EPM policy set for a sample team"
+    },
+    {
+      "title": "Troubleshooting, backup and upgrades",
+      "hours": 7,
+      "topics": [
+        "Reading Vault, CPM and PSM logs",
+        "The 20 errors you will see most at work",
+        "Backup and restore",
+        "Planning an upgrade"
+      ],
+      "build": "Fixes for deliberately broken components in your lab"
+    },
+    {
+      "title": "Exam and interview preparation",
+      "hours": 6,
+      "topics": [
+        "Defender and Sentry exam topics",
+        "Mock interview questions",
+        "Resume and LinkedIn review"
+      ],
+      "build": "Your updated resume and a mock interview"
+    }
+  ],
+  "faqs": [
+    {
+      "q": "Is Idira the same as CyberArk?",
+      "a": "Yes. Palo Alto Networks acquired CyberArk and renamed the platform Idira in May 2026. The products you will use are the same, and most job listings still say CyberArk, so this course uses both names."
+    },
+    {
+      "q": "Can I attend a class before paying?",
+      "a": "Yes. Book a free demo class and you will meet the trainer, see the lab, and ask questions before you decide."
+    },
+    {
+      "q": "What if I miss a live class?",
+      "a": "Every class is recorded and shared the same day, and you can ask about it in the batch WhatsApp group or at the start of the next class."
+    },
+    {
+      "q": "Can I pay in instalments?",
+      "a": "Yes. Live batches can be paid in two instalments, or with EMI through Razorpay on eligible cards. Overseas students pay in US dollars by card."
+    },
+    {
+      "q": "What is the refund policy?",
+      "a": "If the course is not right for you, ask for a full refund before your third live class. The full terms are on the refund policy page."
+    },
+    {
+      "q": "Is the certificate an official vendor certification?",
+      "a": "No. You receive a ShivShield certificate of completion. The course also prepares you for the vendor exam named on this page, which you book and pay for with the vendor."
+    },
+    {
+      "q": "Do you guarantee a job?",
+      "a": "No one honestly can. We prepare you for interviews with mock questions and a resume review, and we share openings we hear about in the alumni group."
+    }
+  ],
+  "related": [
+    "beyondtrust",
+    "entra"
+  ]
+}

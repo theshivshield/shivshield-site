@@ -1,0 +1,74 @@
+---
+import Base from '../layouts/Base.astro';
+import PlatformCard from '../components/PlatformCard.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { platforms, tracks, platformById, site } from '../data/content';
+import { inr, usd } from '../data/format';
+---
+<Base title="Identity Security Courses and Prices" description="All ShivShield courses with prices in INR and USD: Idira (formerly CyberArk), SailPoint, Okta, BeyondTrust and Microsoft Entra ID, live or self-paced.">
+  <section class="page-hero">
+    <div class="container">
+      <span class="eyebrow">Courses</span>
+      <h1>Courses and prices</h1>
+      <p class="lead">Five identity security platforms, each as a live instructor-led batch or a self-paced video course. Every price is shown in rupees and US dollars.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="grid grid-3">{platforms.map((p) => <PlatformCard platform={p} />)}</div>
+    </div>
+  </section>
+
+  <section class="section soft">
+    <div class="container">
+      <div class="section-head"><h2>Compare all courses</h2></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Platform</th><th>Live (hours)</th><th>Live price</th><th>Self-paced price</th><th>Interview pack</th><th>Prepares for</th></tr></thead>
+          <tbody>
+            {platforms.map((p) => (
+              <tr>
+                <td><a href={`/${p.slug}`}><strong>{p.name}</strong></a></td>
+                <td>{p.live.hours}</td>
+                <td>{inr(p.live.priceInr)}<br /><span class="muted small">{usd(p.live.priceUsd)}</span></td>
+                <td>{inr(p.selfPaced.priceInr)}<br /><span class="muted small">{usd(p.selfPaced.priceUsd)}</span></td>
+                <td>{inr(p.entry.priceInr)}<br /><span class="muted small">{usd(p.entry.priceUsd)}</span></td>
+                <td class="small">{p.certification}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {!site.courseStoreUrl && <p class="muted small note">Self-paced courses open on our learning platform soon. Ask for early access in the demo form.</p>}
+    </div>
+  </section>
+
+  <section class="section" id="tracks">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Career tracks</span>
+        <h2>Learn two platforms, save 20% on the second</h2>
+        <p>Most identity engineers work across two products. Finish one live course and take the second at 20% off.</p>
+      </div>
+      <div class="grid grid-3">
+        {tracks.map((t) => {
+          const ps = t.platforms.map(platformById);
+          const full = ps.reduce((s, p) => s + p.live.priceInr, 0);
+          const second = ps[1].live.priceInr;
+          return (
+            <div class="card">
+              <h3>{t.title}</h3>
+              <p class="muted small">{t.summary}</p>
+              <ul class="check-list small">{ps.map((p) => <li><a href={`/${p.slug}`}>{p.name}</a></li>)}</ul>
+              <p class="price">{inr(Math.round(full - second * 0.2))} <small>instead of {inr(full)}</small></p>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>
+<style>.note { margin-top: 12px; }</style>

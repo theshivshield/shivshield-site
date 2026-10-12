@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+import TrainerCard from '../components/TrainerCard.astro';
+import CtaBand from '../components/CtaBand.astro';
+---
+<Base title="About ShivShield" description="ShivShield is an identity security academy and consultancy, founded by a privileged access management practitioner with 11+ years of experience.">
+  <section class="page-hero">
+    <div class="container">
+      <span class="eyebrow">About</span>
+      <h1>Built by a practitioner, for practitioners</h1>
+      <p class="lead">ShivShield started as one trainer teaching CyberArk PAM to working engineers. Today it is an identity security academy covering five platforms, still led by people who implement them.</p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container narrow">
+      <TrainerCard />
+    </div>
+  </section>
+  <section class="section soft">
+    <div class="container grid grid-3">
+      <div>
+        <h3>Our mission</h3>
+        <p class="muted">Make identity security skills practical and affordable, so engineers in India and abroad can move into PAM and IAM roles with confidence.</p>
+      </div>
+      <div>
+        <h3>Who we teach</h3>
+        <p class="muted">Career switchers, working administrators who want to specialise, and company teams that have bought a platform and need to run it well.</p>
+      </div>
+      <div>
+        <h3>How we teach</h3>
+        <p class="muted">Small live batches, real labs, troubleshooting taken from real projects, and honest advice about careers and certifications.</p>
+      </div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container narrow">
+      <h2>Our trainers</h2>
+      <p class="muted">Our lead trainer teaches Idira (formerly CyberArk) and BeyondTrust. SailPoint, Okta and Microsoft Entra ID are taught by partner trainers who implement those platforms for clients. Every trainer is named on the course page, with certifications you can verify, before a batch opens.</p>
+    </div>
+  </section>
+  <CtaBand />
+</Base>
+<style>.narrow { max-width: 900px; }</style>

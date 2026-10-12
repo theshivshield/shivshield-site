@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import LeadForm from '../components/LeadForm.astro';
+import { site, whatsappLink } from '../data/content';
+---
+<Base title="Contact ShivShield" description="Contact ShivShield about identity security training, corporate programmes or consulting.">
+  <section class="page-hero">
+    <div class="container">
+      <span class="eyebrow">Contact</span>
+      <h1>Talk to us</h1>
+      <p class="lead">Questions about a course, a batch or a corporate programme? We reply within one working day.</p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container layout">
+      <LeadForm kind="contact" submitLabel="Send message" />
+      <aside class="card">
+        <h3>Other ways to reach us</h3>
+        <p><strong>Email</strong><br /><a href={`mailto:${site.email}`}>{site.email}</a></p>
+        {site.whatsapp && <p><strong>WhatsApp</strong><br /><a href={whatsappLink('Hi ShivShield,')} target="_blank" rel="noopener">Chat with us</a></p>}
+        <p><strong>Location</strong><br />{site.location} (online classes worldwide)</p>
+      </aside>
+    </div>
+  </section>
+</Base>
+<style>
+  .layout { display: grid; grid-template-columns: 1fr 320px; gap: 40px; align-items: start; }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+</style>

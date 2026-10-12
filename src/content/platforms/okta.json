@@ -1,0 +1,167 @@
+{
+  "order": 4,
+  "id": "okta",
+  "slug": "okta-training",
+  "name": "Okta",
+  "short": "Okta",
+  "category": "Access management",
+  "vendorNote": "Okta Workforce Identity is one of the most common single sign-on and MFA platforms worldwide.",
+  "tagline": "Okta Workforce Identity Training",
+  "audience": "For IT administrators and IAM engineers who manage sign-in, MFA and user lifecycle.",
+  "intro": "Learn to run Okta Workforce Identity end to end: Universal Directory, Active Directory integration, single sign-on with SAML and OIDC, MFA and sign-on policies, automated provisioning and Okta Workflows.",
+  "products": [
+    "Universal Directory",
+    "Single Sign-On",
+    "Adaptive MFA",
+    "Lifecycle Management",
+    "Okta Workflows",
+    "Identity Governance"
+  ],
+  "roles": [
+    "Okta Administrator",
+    "IAM Engineer",
+    "SSO Engineer",
+    "IAM Consultant"
+  ],
+  "certification": "Okta Certified Professional and Administrator exams",
+  "trainer": "partner",
+  "live": {
+    "title": "Okta Workforce Identity: Live Instructor-Led",
+    "hours": 40,
+    "labHours": 20,
+    "priceInr": 24999,
+    "priceUsd": 399,
+    "includes": [
+      "Live classes on Zoom with recordings, yours for life",
+      "Cloud lab access for the length of the batch plus 30 days",
+      "Interview preparation and a resume review",
+      "ShivShield certificate of completion",
+      "WhatsApp group with the trainer for questions between classes"
+    ]
+  },
+  "selfPaced": {
+    "title": "Okta Workforce Identity: Self-Paced",
+    "hours": 22,
+    "priceInr": 7999,
+    "priceUsd": 129,
+    "includes": [
+      "Recorded lessons you can watch at your own pace",
+      "Lab guide to build the same environment yourself",
+      "Lifetime access, including updates",
+      "ShivShield certificate of completion"
+    ]
+  },
+  "entry": {
+    "title": "Okta Interview Q&A Pack",
+    "priceInr": 499,
+    "priceUsd": 9
+  },
+  "prerequisites": [
+    "Basic Active Directory knowledge",
+    "Understanding of how web sign-in works helps",
+    "No prior Okta experience needed"
+  ],
+  "labSetup": "You work in a free Okta developer org plus our lab Active Directory. Your laptop needs a browser.",
+  "curriculum": [
+    {
+      "title": "Identity and access management basics",
+      "hours": 3,
+      "topics": [
+        "Authentication versus authorisation",
+        "SAML, OIDC and OAuth 2.0 explained",
+        "Where Okta fits"
+      ],
+      "build": "A sign-in flow diagram"
+    },
+    {
+      "title": "Universal Directory and AD integration",
+      "hours": 6,
+      "topics": [
+        "Users, groups and group rules",
+        "Profile attributes and mappings",
+        "Okta AD agent"
+      ],
+      "build": "AD users synced into Okta"
+    },
+    {
+      "title": "Single sign-on",
+      "hours": 7,
+      "topics": [
+        "App catalogue integrations",
+        "Custom SAML and OIDC apps",
+        "Troubleshooting SSO"
+      ],
+      "build": "SSO into three sample apps"
+    },
+    {
+      "title": "MFA and policies",
+      "hours": 6,
+      "topics": [
+        "Authenticators",
+        "Global session and authentication policies",
+        "Adaptive and risk-based access"
+      ],
+      "build": "Phishing-resistant MFA for admins"
+    },
+    {
+      "title": "Lifecycle Management",
+      "hours": 6,
+      "topics": [
+        "SCIM provisioning",
+        "Deprovisioning",
+        "HR-driven provisioning"
+      ],
+      "build": "Automatic joiner and leaver provisioning"
+    },
+    {
+      "title": "Okta Workflows and APIs",
+      "hours": 5,
+      "topics": [
+        "Building workflows without code",
+        "Okta APIs and tokens",
+        "System Log and reporting"
+      ],
+      "build": "A workflow that alerts on risky changes"
+    },
+    {
+      "title": "Exam and interview preparation",
+      "hours": 7,
+      "topics": [
+        "Okta Certified Professional topics",
+        "Administrator exam topics",
+        "Mock interviews and resume review"
+      ],
+      "build": "Your updated resume"
+    }
+  ],
+  "faqs": [
+    {
+      "q": "Can I attend a class before paying?",
+      "a": "Yes. Book a free demo class and you will meet the trainer, see the lab, and ask questions before you decide."
+    },
+    {
+      "q": "What if I miss a live class?",
+      "a": "Every class is recorded and shared the same day, and you can ask about it in the batch WhatsApp group or at the start of the next class."
+    },
+    {
+      "q": "Can I pay in instalments?",
+      "a": "Yes. Live batches can be paid in two instalments, or with EMI through Razorpay on eligible cards. Overseas students pay in US dollars by card."
+    },
+    {
+      "q": "What is the refund policy?",
+      "a": "If the course is not right for you, ask for a full refund before your third live class. The full terms are on the refund policy page."
+    },
+    {
+      "q": "Is the certificate an official vendor certification?",
+      "a": "No. You receive a ShivShield certificate of completion. The course also prepares you for the vendor exam named on this page, which you book and pay for with the vendor."
+    },
+    {
+      "q": "Do you guarantee a job?",
+      "a": "No one honestly can. We prepare you for interviews with mock questions and a resume review, and we share openings we hear about in the alumni group."
+    }
+  ],
+  "related": [
+    "entra",
+    "sailpoint"
+  ]
+}

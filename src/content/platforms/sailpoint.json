@@ -1,0 +1,177 @@
+{
+  "order": 3,
+  "id": "sailpoint",
+  "slug": "sailpoint-training",
+  "name": "SailPoint",
+  "short": "SailPoint",
+  "category": "IGA",
+  "vendorNote": "SailPoint is the most widely used identity governance platform in large enterprises.",
+  "tagline": "SailPoint Identity Security Cloud and IdentityIQ Training",
+  "audience": "For IAM engineers and developers moving into identity governance (IGA).",
+  "intro": "Learn SailPoint Identity Security Cloud (formerly IdentityNow) and the essentials of IdentityIQ. You connect sources, build identity profiles and transforms, model roles and access, run certifications and automate joiner, mover and leaver processes.",
+  "products": [
+    "Identity Security Cloud (formerly IdentityNow)",
+    "IdentityIQ"
+  ],
+  "roles": [
+    "IGA Engineer",
+    "SailPoint Developer",
+    "Identity Governance Analyst",
+    "IAM Consultant"
+  ],
+  "certification": "SailPoint Identity Security Cloud and IdentityIQ certifications",
+  "trainer": "partner",
+  "live": {
+    "title": "SailPoint ISC and IdentityIQ: Live Instructor-Led",
+    "hours": 45,
+    "labHours": 22,
+    "priceInr": 29999,
+    "priceUsd": 499,
+    "includes": [
+      "Live classes on Zoom with recordings, yours for life",
+      "Cloud lab access for the length of the batch plus 30 days",
+      "Interview preparation and a resume review",
+      "ShivShield certificate of completion",
+      "WhatsApp group with the trainer for questions between classes"
+    ]
+  },
+  "selfPaced": {
+    "title": "SailPoint Identity Security Cloud: Self-Paced",
+    "hours": 28,
+    "priceInr": 11999,
+    "priceUsd": 179,
+    "includes": [
+      "Recorded lessons you can watch at your own pace",
+      "Lab guide to build the same environment yourself",
+      "Lifetime access, including updates",
+      "ShivShield certificate of completion"
+    ]
+  },
+  "entry": {
+    "title": "SailPoint Interview Q&A Pack",
+    "priceInr": 499,
+    "priceUsd": 9
+  },
+  "prerequisites": [
+    "Basic IAM concepts: users, groups, access",
+    "Comfort with JSON and REST APIs helps",
+    "Some Java helps for IdentityIQ, but is not required"
+  ],
+  "labSetup": "We provide lab tenants and sample sources. Your laptop needs a browser and an API client such as Postman.",
+  "curriculum": [
+    {
+      "title": "Identity governance fundamentals",
+      "hours": 3,
+      "topics": [
+        "IGA versus PAM versus access management",
+        "Joiner, mover, leaver",
+        "Least privilege and separation of duties"
+      ],
+      "build": "An IGA plan for a sample company"
+    },
+    {
+      "title": "Identity Security Cloud setup",
+      "hours": 5,
+      "topics": [
+        "Tenant overview",
+        "Virtual appliance and clusters",
+        "Sources and connectors",
+        "Account aggregation and correlation"
+      ],
+      "build": "Connected Active Directory and HR sources"
+    },
+    {
+      "title": "Identity profiles and transforms",
+      "hours": 6,
+      "topics": [
+        "Authoritative sources",
+        "Attribute mapping",
+        "Transforms for real-world data",
+        "Lifecycle states"
+      ],
+      "build": "Identity profiles that create accounts automatically"
+    },
+    {
+      "title": "Access modelling",
+      "hours": 6,
+      "topics": [
+        "Entitlements, access profiles and roles",
+        "Role-based provisioning",
+        "Role mining basics"
+      ],
+      "build": "A role model with automatic provisioning"
+    },
+    {
+      "title": "Access requests and certifications",
+      "hours": 6,
+      "topics": [
+        "Access request configuration",
+        "Approval flows",
+        "Certification campaigns",
+        "Separation of duties policies"
+      ],
+      "build": "A quarterly access review campaign"
+    },
+    {
+      "title": "Workflows, rules and APIs",
+      "hours": 7,
+      "topics": [
+        "Workflows",
+        "Cloud and connector rules",
+        "Using the ISC APIs"
+      ],
+      "build": "A leaver workflow driven by an HR change"
+    },
+    {
+      "title": "IdentityIQ essentials",
+      "hours": 7,
+      "topics": [
+        "Applications and aggregation",
+        "Rules in BeanShell",
+        "Provisioning and certifications in IdentityIQ",
+        "Differences from ISC"
+      ],
+      "build": "An IdentityIQ application with aggregation"
+    },
+    {
+      "title": "Exam and interview preparation",
+      "hours": 5,
+      "topics": [
+        "Certification topics",
+        "Mock interviews",
+        "Resume review"
+      ],
+      "build": "Your updated resume"
+    }
+  ],
+  "faqs": [
+    {
+      "q": "Can I attend a class before paying?",
+      "a": "Yes. Book a free demo class and you will meet the trainer, see the lab, and ask questions before you decide."
+    },
+    {
+      "q": "What if I miss a live class?",
+      "a": "Every class is recorded and shared the same day, and you can ask about it in the batch WhatsApp group or at the start of the next class."
+    },
+    {
+      "q": "Can I pay in instalments?",
+      "a": "Yes. Live batches can be paid in two instalments, or with EMI through Razorpay on eligible cards. Overseas students pay in US dollars by card."
+    },
+    {
+      "q": "What is the refund policy?",
+      "a": "If the course is not right for you, ask for a full refund before your third live class. The full terms are on the refund policy page."
+    },
+    {
+      "q": "Is the certificate an official vendor certification?",
+      "a": "No. You receive a ShivShield certificate of completion. The course also prepares you for the vendor exam named on this page, which you book and pay for with the vendor."
+    },
+    {
+      "q": "Do you guarantee a job?",
+      "a": "No one honestly can. We prepare you for interviews with mock questions and a resume review, and we share openings we hear about in the alumni group."
+    }
+  ],
+  "related": [
+    "entra",
+    "okta"
+  ]
+}

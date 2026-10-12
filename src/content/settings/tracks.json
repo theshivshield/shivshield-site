@@ -1,0 +1,28 @@
+{
+  "tracks": [
+    {
+      "title": "PAM Engineer track",
+      "platforms": [
+        "idira",
+        "beyondtrust"
+      ],
+      "summary": "The two most requested PAM platforms. Learn Idira (formerly CyberArk) first, then add BeyondTrust at 20% off."
+    },
+    {
+      "title": "IGA Engineer track",
+      "platforms": [
+        "sailpoint",
+        "entra"
+      ],
+      "summary": "Identity governance with SailPoint, plus Entra ID governance for Microsoft shops."
+    },
+    {
+      "title": "Access Management track",
+      "platforms": [
+        "okta",
+        "entra"
+      ],
+      "summary": "Single sign-on, MFA and Conditional Access across the two biggest workforce identity platforms."
+    }
+  ]
+}

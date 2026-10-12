@@ -1,0 +1,79 @@
+---
+import { platforms } from '../data/content';
+
+interface Props {
+  kind: 'demo' | 'corporate' | 'contact';
+  submitLabel?: string;
+}
+const { kind, submitLabel = 'Send' } = Astro.props;
+
+// Cloudflare Turnstile. The fallback is Cloudflare's public test key, which always passes;
+// set PUBLIC_TURNSTILE_SITE_KEY in Cloudflare Pages before launch.
+const turnstileKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x00000000000000000000AA';
+---
+<form class="form lead-form" method="post" action="/api/lead" data-kind={kind}>
+  <input type="hidden" name="kind" value={kind} />
+  <div class="row">
+    <label>Full name <input name="name" required maxlength="100" autocomplete="name" /></label>
+    <label>Email <input name="email" type="email" required maxlength="200" autocomplete="email" /></label>
+  </div>
+  <div class="row">
+    <label>Phone or WhatsApp (with country code)
+      <input name="phone" type="tel" maxlength="20" autocomplete="tel" placeholder="+91 98xxx xxxxx" pattern="[+0-9 ()-]{7,20}" />
+    </label>
+    {kind === 'corporate'
+      ? <label>Company <input name="company" required maxlength="150" autocomplete="organization" /></label>
+      : <label>Course
+          <select name="course">
+            <option value="">Not sure yet</option>
+            {platforms.map((p) => <option value={p.id}>{p.name}</option>)}
+          </select>
+        </label>}
+  </div>
+  {kind === 'corporate' && (
+    <div class="row">
+      <label>What do you need?
+        <select name="service">
+          <option>Team training</option>
+          <option>Implementation</option>
+          <option>Health check or upgrade</option>
+          <option>Managed support</option>
+          <option>Something else</option>
+        </select>
+      </label>
+      <label>Team size <input name="teamSize" type="number" min="1" max="10000" /></label>
+    </div>
+  )}
+  {kind === 'demo' && (
+    <label>Preferred time
+      <select name="slot">
+        <option>Weekday evening (IST)</option>
+        <option>Weekend morning (IST)</option>
+        <option>Weekend evening (IST)</option>
+        <option>I'm outside India: suggest a time</option>
+      </select>
+    </label>
+  )}
+  <label><span>Message <span class="muted small">(optional)</span></span>
+    <textarea name="message" rows="4" maxlength="2000"></textarea>
+  </label>
+  <label class="hp" aria-hidden="true">Leave this empty <input name="website" tabindex="-1" autocomplete="off" /></label>
+  <label class="consent">
+    <input type="checkbox" name="consent" value="yes" required />
+    <span>I agree that ShivShield may use these details to reply to this request, as described in the <a href="/privacy-policy" target="_blank">privacy policy</a>. I can withdraw this consent at any time.</span>
+  </label>
+  <div class="cf-turnstile" data-sitekey={turnstileKey} data-theme="light"></div>
+  <button class="btn btn-primary" type="submit">{submitLabel}</button>
+  <p class="form-status" role="status" aria-live="polite"></p>
+</form>
+
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer is:inline></script>
+<script is:inline src="/js/lead-form.js" defer></script>
+
+<style>
+  .consent { grid-template-columns: auto 1fr; align-items: start; font-weight: 400; font-size: 0.9rem; color: var(--ink-soft); }
+  .consent input { width: 18px; height: 18px; margin-top: 3px; }
+  .form-status { margin: 0; font-weight: 600; }
+  .form-status.ok { color: var(--teal-600); }
+  .form-status.err { color: #b42318; }
+</style>

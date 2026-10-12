@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro';
+import LeadForm from '../components/LeadForm.astro';
+import { site, whatsappLink } from '../data/content';
+---
+<Base title="Book a Free Demo Class" description="Book a free 45-minute demo class for Idira (formerly CyberArk), BeyondTrust, SailPoint, Okta or Microsoft Entra ID training.">
+  <section class="page-hero">
+    <div class="container">
+      <span class="eyebrow">Free demo class</span>
+      <h1>Book a free demo class</h1>
+      <p class="lead">45 minutes, live. Meet the trainer, see the lab, and get an honest answer about which course fits your goals.</p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container layout">
+      <div>
+        <LeadForm kind="demo" submitLabel="Book my demo" />
+      </div>
+      <aside class="card">
+        <h3>What happens next</h3>
+        <ol>
+          <li>We reply within one working day with demo times.</li>
+          <li>You join on Zoom from your laptop or phone.</li>
+          <li>If the course fits, you enrol. If not, no follow-up spam.</li>
+        </ol>
+        {site.whatsapp && <a class="btn btn-secondary btn-block" href={whatsappLink('Hi ShivShield, I would like to book a free demo class.')} target="_blank" rel="noopener">Or message us on WhatsApp</a>}
+        <p class="muted small">Prefer email? Write to <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+      </aside>
+    </div>
+  </section>
+</Base>
+<style>
+  .layout { display: grid; grid-template-columns: 1fr 340px; gap: 40px; align-items: start; }
+  aside ol { padding-left: 1.2em; }
+  aside li { margin-bottom: 8px; }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+</style>

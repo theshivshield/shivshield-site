@@ -1,0 +1,168 @@
+{
+  "order": 5,
+  "id": "entra",
+  "slug": "microsoft-entra-id-training",
+  "name": "Microsoft Entra ID",
+  "short": "Entra ID",
+  "category": "Access management",
+  "vendorNote": "Microsoft Entra ID (formerly Azure Active Directory) is the identity platform behind Microsoft 365 and Azure.",
+  "tagline": "Microsoft Entra ID Training (SC-300)",
+  "audience": "For Microsoft 365 and Azure administrators who want to specialise in identity.",
+  "intro": "Master Microsoft Entra ID (formerly Azure Active Directory): hybrid identity, Conditional Access, MFA, application SSO, Privileged Identity Management and identity governance, with preparation for the SC-300 exam.",
+  "products": [
+    "Entra ID",
+    "Entra Connect and Cloud Sync",
+    "Conditional Access",
+    "Privileged Identity Management",
+    "ID Governance",
+    "ID Protection"
+  ],
+  "roles": [
+    "Identity and Access Administrator",
+    "Microsoft 365 Engineer",
+    "Azure Security Engineer",
+    "IAM Consultant"
+  ],
+  "certification": "Microsoft SC-300: Identity and Access Administrator",
+  "trainer": "partner",
+  "live": {
+    "title": "Microsoft Entra ID: Live Instructor-Led",
+    "hours": 40,
+    "labHours": 20,
+    "priceInr": 24999,
+    "priceUsd": 399,
+    "includes": [
+      "Live classes on Zoom with recordings, yours for life",
+      "Cloud lab access for the length of the batch plus 30 days",
+      "Interview preparation and a resume review",
+      "ShivShield certificate of completion",
+      "WhatsApp group with the trainer for questions between classes"
+    ]
+  },
+  "selfPaced": {
+    "title": "Microsoft Entra ID: Self-Paced",
+    "hours": 22,
+    "priceInr": 6999,
+    "priceUsd": 99,
+    "includes": [
+      "Recorded lessons you can watch at your own pace",
+      "Lab guide to build the same environment yourself",
+      "Lifetime access, including updates",
+      "ShivShield certificate of completion"
+    ]
+  },
+  "entry": {
+    "title": "Entra ID Interview Q&A Pack",
+    "priceInr": 499,
+    "priceUsd": 9
+  },
+  "prerequisites": [
+    "Basic Windows Server and Active Directory knowledge",
+    "Some Microsoft 365 or Azure admin experience helps"
+  ],
+  "labSetup": "You use a Microsoft 365 developer or trial tenant plus our lab Active Directory. Your laptop needs a browser.",
+  "curriculum": [
+    {
+      "title": "Entra ID fundamentals",
+      "hours": 3,
+      "topics": [
+        "Tenants, users and groups",
+        "Roles and administrative units",
+        "Licensing that matters for identity"
+      ],
+      "build": "A structured lab tenant"
+    },
+    {
+      "title": "Hybrid identity",
+      "hours": 6,
+      "topics": [
+        "Entra Connect and Cloud Sync",
+        "Password hash sync, pass-through and federation",
+        "Troubleshooting sync"
+      ],
+      "build": "On-premises AD synced to Entra ID"
+    },
+    {
+      "title": "Authentication and MFA",
+      "hours": 5,
+      "topics": [
+        "Authentication methods",
+        "Passwordless and phishing-resistant MFA",
+        "Self-service password reset"
+      ],
+      "build": "Passwordless sign-in for a pilot group"
+    },
+    {
+      "title": "Conditional Access",
+      "hours": 6,
+      "topics": [
+        "Policy design",
+        "Device and location conditions",
+        "Report-only mode and troubleshooting"
+      ],
+      "build": "A baseline Conditional Access policy set"
+    },
+    {
+      "title": "Applications and SSO",
+      "hours": 5,
+      "topics": [
+        "Enterprise apps and app registrations",
+        "SAML and OIDC SSO",
+        "User provisioning"
+      ],
+      "build": "SSO and provisioning for a SaaS app"
+    },
+    {
+      "title": "Privileged Identity Management and governance",
+      "hours": 7,
+      "topics": [
+        "PIM for roles and groups",
+        "Access reviews",
+        "Entitlement management",
+        "Lifecycle workflows"
+      ],
+      "build": "Just-in-time admin access with approval"
+    },
+    {
+      "title": "Protection, monitoring and SC-300 prep",
+      "hours": 8,
+      "topics": [
+        "ID Protection risk policies",
+        "Sign-in and audit logs",
+        "Microsoft Graph PowerShell",
+        "SC-300 exam practice"
+      ],
+      "build": "A practice exam and your updated resume"
+    }
+  ],
+  "faqs": [
+    {
+      "q": "Can I attend a class before paying?",
+      "a": "Yes. Book a free demo class and you will meet the trainer, see the lab, and ask questions before you decide."
+    },
+    {
+      "q": "What if I miss a live class?",
+      "a": "Every class is recorded and shared the same day, and you can ask about it in the batch WhatsApp group or at the start of the next class."
+    },
+    {
+      "q": "Can I pay in instalments?",
+      "a": "Yes. Live batches can be paid in two instalments, or with EMI through Razorpay on eligible cards. Overseas students pay in US dollars by card."
+    },
+    {
+      "q": "What is the refund policy?",
+      "a": "If the course is not right for you, ask for a full refund before your third live class. The full terms are on the refund policy page."
+    },
+    {
+      "q": "Is the certificate an official vendor certification?",
+      "a": "No. You receive a ShivShield certificate of completion. The course also prepares you for the vendor exam named on this page, which you book and pay for with the vendor."
+    },
+    {
+      "q": "Do you guarantee a job?",
+      "a": "No one honestly can. We prepare you for interviews with mock questions and a resume review, and we share openings we hear about in the alumni group."
+    }
+  ],
+  "related": [
+    "okta",
+    "sailpoint"
+  ]
+}

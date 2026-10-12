@@ -1,0 +1,39 @@
+{
+  "batches": [
+    {
+      "platform": "idira",
+      "start": "2026-11-09",
+      "days": "Mon, Wed, Fri",
+      "startTime": "20:00",
+      "endTime": "22:00",
+      "weeks": 9,
+      "provisional": true,
+      "seats": 15
+    },
+    {
+      "platform": "idira",
+      "start": "2026-11-14",
+      "days": "Sat and Sun",
+      "startTime": "09:00",
+      "endTime": "12:00",
+      "weeks": 9,
+      "provisional": true,
+      "seats": 15
+    },
+    {
+      "platform": "beyondtrust",
+      "start": "2026-12-05",
+      "days": "Sat and Sun",
+      "startTime": "18:30",
+      "endTime": "21:30",
+      "weeks": 7,
+      "provisional": true,
+      "seats": 12
+    }
+  ],
+  "waitlist": [
+    "sailpoint",
+    "okta",
+    "entra"
+  ]
+}

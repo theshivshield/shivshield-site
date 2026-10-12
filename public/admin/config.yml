@@ -1,0 +1,178 @@
+# Content editor at shivshield.com/admin. Each save commits to GitHub and the site rebuilds in about a minute.
+backend:
+  name: github
+  repo: OWNER/shivshield-site   # TODO: set once the repository exists
+  branch: main
+  base_url: https://shivshield-cms-auth.example.workers.dev   # TODO: OAuth worker URL (see README)
+
+media_folder: public/images
+public_folder: /images
+site_url: https://shivshield.com
+display_url: https://shivshield.com
+locale: en
+
+collections:
+  - name: blog
+    label: Blog posts
+    label_singular: Blog post
+    folder: src/content/blog
+    create: true
+    slug: '{{slug}}'
+    sortable_fields: [date, title]
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: description, label: Summary (shown in Google, 20 to 200 characters), widget: text }
+      - { name: date, label: Publish date, widget: datetime, time_format: false, date_format: 'YYYY-MM-DD' }
+      - name: platform
+        label: Platform
+        widget: select
+        options: [general, idira, beyondtrust, sailpoint, okta, entra]
+        default: general
+      - { name: author, label: Author, widget: string, default: ShivShield }
+      - { name: draft, label: Draft (hidden from the site), widget: boolean, default: true }
+      - { name: body, label: Article, widget: markdown }
+
+  - name: platforms
+    label: Courses
+    label_singular: Course
+    folder: src/content/platforms
+    extension: json
+    format: json
+    create: false
+    delete: false
+    identifier_field: name
+    summary: '{{name}}'
+    fields:
+      - { name: order, label: Order in menus, widget: number, value_type: int }
+      - { name: id, label: ID (do not change), widget: string }
+      - { name: slug, label: Page address (do not change after launch), widget: string }
+      - { name: name, label: Platform name, widget: string }
+      - { name: short, label: Short name, widget: string }
+      - { name: category, label: Category, widget: select, options: [PAM, IGA, Access management] }
+      - { name: trainer, label: Trainer, widget: select, options: [{ label: Alok, value: alok }, { label: Partner trainer, value: partner }] }
+      - { name: tagline, label: Page title, widget: string }
+      - { name: audience, label: Who it's for, widget: string }
+      - { name: intro, label: Introduction, widget: text }
+      - { name: vendorNote, label: Note about the vendor, widget: text }
+      - { name: certification, label: Prepares for exam, widget: string }
+      - { name: products, label: Products covered, widget: list }
+      - { name: roles, label: Roles it leads to, widget: list }
+      - name: live
+        label: Live course
+        widget: object
+        fields:
+          - { name: title, label: Title, widget: string }
+          - { name: hours, label: Total hours (must equal module hours), widget: number, value_type: int }
+          - { name: labHours, label: Lab hours, widget: number, value_type: int }
+          - { name: priceInr, label: Price in rupees, widget: number, value_type: int }
+          - { name: priceUsd, label: Price in US dollars, widget: number, value_type: int }
+          - { name: includes, label: What's included, widget: list }
+      - name: selfPaced
+        label: Self-paced course
+        widget: object
+        fields:
+          - { name: title, label: Title, widget: string }
+          - { name: hours, label: Hours of video, widget: number, value_type: int }
+          - { name: priceInr, label: Price in rupees, widget: number, value_type: int }
+          - { name: priceUsd, label: Price in US dollars, widget: number, value_type: int }
+          - { name: includes, label: What's included, widget: list }
+      - name: entry
+        label: Interview pack
+        widget: object
+        fields:
+          - { name: title, label: Title, widget: string }
+          - { name: priceInr, label: Price in rupees, widget: number, value_type: int }
+          - { name: priceUsd, label: Price in US dollars, widget: number, value_type: int }
+      - { name: prerequisites, label: Prerequisites, widget: list }
+      - { name: labSetup, label: Lab setup, widget: text }
+      - name: curriculum
+        label: Modules
+        widget: list
+        summary: '{{fields.title}} ({{fields.hours}} hrs)'
+        fields:
+          - { name: title, label: Module title, widget: string }
+          - { name: hours, label: Hours, widget: number, value_type: int }
+          - { name: topics, label: Topics, widget: list }
+          - { name: build, label: What the student builds, widget: string }
+      - name: faqs
+        label: FAQs
+        widget: list
+        summary: '{{fields.q}}'
+        fields:
+          - { name: q, label: Question, widget: string }
+          - { name: a, label: Answer, widget: text }
+      - { name: related, label: Related platform IDs, widget: list }
+
+  - name: settings
+    label: Settings
+    files:
+      - name: batches
+        label: Live batches
+        file: src/content/settings/batches.json
+        format: json
+        fields:
+          - name: batches
+            label: Batches
+            widget: list
+            summary: '{{fields.platform}} from {{fields.start}}'
+            fields:
+              - { name: platform, label: Course, widget: select, options: [idira, beyondtrust, sailpoint, okta, entra] }
+              - { name: start, label: Start date, widget: datetime, time_format: false, date_format: 'YYYY-MM-DD' }
+              - { name: days, label: Days, widget: string, hint: 'e.g. Mon, Wed, Fri' }
+              - { name: startTime, label: Start time (IST, 24h), widget: string, pattern: ['^\d{2}:\d{2}$', 'Use HH:MM'] }
+              - { name: endTime, label: End time (IST, 24h), widget: string, pattern: ['^\d{2}:\d{2}$', 'Use HH:MM'] }
+              - { name: weeks, label: Length in weeks, widget: number, value_type: int }
+              - { name: provisional, label: Date still provisional, widget: boolean, default: true }
+              - { name: seats, label: Seats, widget: number, value_type: int, required: false }
+          - name: waitlist
+            label: Courses with a waitlist instead of dates
+            widget: select
+            multiple: true
+            options: [idira, beyondtrust, sailpoint, okta, entra]
+      - name: trainer
+        label: Trainer profile
+        file: src/content/settings/trainer.json
+        format: json
+        fields:
+          - { name: name, label: Name, widget: string }
+          - { name: role, label: Role, widget: string }
+          - { name: photo, label: Photo, widget: image, required: false }
+          - { name: years, label: Years of experience, widget: string }
+          - { name: linkedin, label: LinkedIn URL, widget: string, required: false }
+          - { name: summary, label: Bio, widget: text }
+          - name: certifications
+            label: Certifications
+            widget: list
+            fields:
+              - { name: name, label: Certification, widget: string }
+              - { name: url, label: Verification link, widget: string, required: false }
+          - { name: placeholder, label: Show 'placeholder' notice, widget: boolean }
+      - name: site
+        label: Contact details and site settings
+        file: src/content/settings/site.json
+        format: json
+        fields:
+          - { name: name, label: Brand name, widget: string }
+          - { name: tagline, label: Tagline, widget: string }
+          - { name: description, label: Default description for Google, widget: text }
+          - { name: email, label: Email, widget: string }
+          - { name: whatsapp, label: WhatsApp number (digits with country code), widget: string, required: false }
+          - { name: location, label: Location, widget: string }
+          - { name: linkedin, label: LinkedIn company page, widget: string, required: false }
+          - { name: youtube, label: YouTube channel, widget: string, required: false }
+          - { name: courseStoreUrl, label: Course platform URL (Graphy or Teachable), widget: string, required: false }
+          - { name: legalName, label: Registered business name, widget: string }
+          - { name: grievanceOfficer, label: Grievance contact name, widget: string }
+          - { name: lastPolicyUpdate, label: Policies last updated, widget: datetime, time_format: false, date_format: 'YYYY-MM-DD' }
+      - name: tracks
+        label: Career tracks
+        file: src/content/settings/tracks.json
+        format: json
+        fields:
+          - name: tracks
+            label: Tracks
+            widget: list
+            fields:
+              - { name: title, label: Title, widget: string }
+              - { name: platforms, label: Platforms, widget: select, multiple: true, options: [idira, beyondtrust, sailpoint, okta, entra] }
+              - { name: summary, label: Summary, widget: text }

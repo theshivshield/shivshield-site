@@ -1,0 +1,29 @@
+---
+import type { Platform } from '../data/content';
+import { inr, usd } from '../data/format';
+interface Props { platform: Platform }
+const { platform: p } = Astro.props;
+---
+<a class="card pcard" href={`/${p.slug}`}>
+  <div class="top">
+    <span class="tag navy">{p.category}</span>
+    {p.trainer === 'alok' ? <span class="tag">Taught by our lead trainer</span> : <span class="tag amber">Waitlist open</span>}
+  </div>
+  <h3>{p.name}</h3>
+  <p class="muted small">{p.audience}</p>
+  <div class="prices">
+    <div><span class="lbl">Live, {p.live.hours} hrs</span><span class="val">{inr(p.live.priceInr)}</span><span class="alt">{usd(p.live.priceUsd)}</span></div>
+    <div><span class="lbl">Self-paced</span><span class="val">{inr(p.selfPaced.priceInr)}</span><span class="alt">{usd(p.selfPaced.priceUsd)}</span></div>
+  </div>
+  <span class="more">View course →</span>
+</a>
+<style>
+  .pcard { display: flex; flex-direction: column; height: 100%; }
+  .top { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .prices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: auto 0 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .prices div { display: grid; }
+  .lbl { font-size: 0.78rem; color: var(--ink-soft); font-weight: 600; }
+  .val { font-size: 1.2rem; font-weight: 800; color: var(--navy-800); }
+  .alt { font-size: 0.82rem; color: var(--ink-soft); }
+  .more { color: var(--teal-600); font-weight: 700; font-size: 0.95rem; }
+</style>

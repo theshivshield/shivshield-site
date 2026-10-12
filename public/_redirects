@@ -1,0 +1,15 @@
+# Old GoDaddy URLs to their new pages (301 = permanent, keeps search ranking).
+/about-us                 /about            301
+/services-%26-support     /corporate        301
+/services-&-support       /corporate        301
+/instructor-led-course    /live-batches     301
+/self-paced-courses       /courses          301
+/articles                 /blog             301
+/contacts                 /contact          301
+/terms-and-conditions     /terms            301
+/m/account                /courses          301
+/m/create-account         /courses          301
+/m/orders                 /courses          301
+/cyberark-training        /idira-cyberark-training  301
+/privacy                  /privacy-policy   301
+/refund                   /refund-policy    301

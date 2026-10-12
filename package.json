@@ -1,0 +1,19 @@
+{
+  "name": "shivshield-site",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "3.6.0",
+    "astro": "5.18.2"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261010.1",
+    "wrangler": "^4.140.0"
+  }
+}

@@ -11,7 +11,7 @@
     "test:e2e": "python3 tests/e2e_local.py"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "^12.6.12",
+    "@astrojs/cloudflare": "^14.3.4",
     "@astrojs/sitemap": "3.6.0",
     "@fontsource-variable/plus-jakarta-sans": "^5.2.8",
     "@fontsource/jetbrains-mono": "^5.2.8",

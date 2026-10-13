@@ -29,10 +29,12 @@ if (allowed) {
     "SELECT id, kind, title, filename, stream_uid, size, duration_seconds FROM assets WHERE platform = ?1 AND module = ?2 AND status = 'ready' ORDER BY sort, created_at",
   ).bind(platform.id, n).all<{ id: string; kind: string; title: string; filename: string; stream_uid: string | null; size: number; duration_seconds: number | null }>();
   const canStream = streamReady(env);
+  // Each link only plays in the viewer's current country (Cloudflare's request.cf.country).
+  const country = Astro.locals.runtime.cf?.country as string | undefined;
   videos = await Promise.all(results.filter((a) => a.kind === 'video').map(async (a) => ({
     id: a.id,
     title: a.title,
-    src: canStream && a.stream_uid ? streamIframeUrl(env, await signStreamToken(env, a.stream_uid)) : null,
+    src: canStream && a.stream_uid ? streamIframeUrl(env, await signStreamToken(env, a.stream_uid, country)) : null,
     duration: a.duration_seconds,
   })));
   documents = results.filter((a) => a.kind === 'document').map((a) => ({ id: a.id, title: a.title, filename: a.filename, size: a.size }));
@@ -105,7 +107,7 @@ const kb = (b: number) => (b >= 1024 * 1024 ? `${(b / 1024 / 1024).toFixed(1)} M
                   <figcaption><strong>{v.title}</strong> {v.duration && <span class="muted small">· {mins(v.duration)}</span>}</figcaption>
                 </figure>
               ))}
-              <p class="small muted">Videos are for your personal use. Each stream is tied to your account and the link expires after a few hours.</p>
+              <p class="small muted">Videos are for your personal use. Each video link is made for you and expires after a few hours, and your email address appears over the video while you watch.</p>
             </section>
 
             <section id="lesson" class="block card">

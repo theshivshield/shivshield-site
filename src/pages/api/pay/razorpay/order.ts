@@ -7,7 +7,7 @@ import { ERRORS } from '../../../../lib/messages';
 export const prerender = false;
 
 /** Creates a Razorpay order for the signed-in student. Called by the checkout page script. */
-export const POST: APIRoute = async ({ request, locals }) => {
+export const POST: APIRoute = async ({ request, locals, url }) => {
   const env = locals.runtime.env;
   const user = locals.user;
   if (!user) return json({ ok: false, error: ERRORS.signin }, 401);
@@ -20,7 +20,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
     return json({ ok: false, error: 'You already have access to this course.' }, 409);
   }
   try {
-    const order = await createRazorpayOrder(env, user.id, product);
+    const order = await createRazorpayOrder(env, url, user.id, product);
     await audit(env.DB, 'payment.order_created', { userId: user.id, ipHash: locals.ipHash, detail: { orderId: order.orderId, product: product.id, provider: 'razorpay' } });
     return json({
       ok: true,

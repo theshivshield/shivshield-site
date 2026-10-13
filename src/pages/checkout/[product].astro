@@ -16,8 +16,8 @@ const env = Astro.locals.runtime.env;
 const platform = product.platform;
 const offer = product.kind === 'live' ? platform.live : platform.selfPaced;
 const owned = product.kind === 'selfpaced' && (await hasAccess(env.DB, user.id, platform.id));
-const rzp = razorpayReady(env);
-const stripe = stripeReady(env);
+const rzp = razorpayReady(env, Astro.url);
+const stripe = stripeReady(env, Astro.url);
 const nextBatch = batches.find((b) => b.platform === platform.id);
 ---
 <Base title={`Checkout: ${offer.title}`} noindex user={user} quiet>

@@ -2,10 +2,28 @@
 // Cloudflare with the headers in public/_headers).
 import { defineMiddleware } from 'astro:middleware';
 import { loadSession } from './lib/auth';
+import { housekeeping } from './lib/housekeeping';
 import { hashIp, json, sameOrigin } from './lib/http';
 
 /** Webhooks are signed by the payment provider instead of coming from our own pages. */
 const ORIGIN_EXEMPT = ['/api/pay/razorpay/webhook', '/api/pay/stripe/webhook'];
+
+/**
+ * Largest request body accepted before a route reads it, so nobody can make a Worker hold a huge
+ * upload in memory. Studio uploads are exempt: they check for an admin before reading the body.
+ */
+const MAX_FORM_BYTES = 64 * 1024;
+const MAX_WEBHOOK_BYTES = 256 * 1024;
+
+function bodyTooLarge(request: Request, path: string): boolean {
+  if (path.startsWith('/api/studio/')) return false;
+  const header = request.headers.get('Content-Length');
+  const webhook = ORIGIN_EXEMPT.includes(path);
+  // Browsers always send a length with a form. Webhook senders may not; those routes cap what they read.
+  if (header === null) return !webhook;
+  const length = Number(header);
+  return !Number.isFinite(length) || length < 0 || length > (webhook ? MAX_WEBHOOK_BYTES : MAX_FORM_BYTES);
+}
 
 const BASE_CSP: Record<string, string[]> = {
   'default-src': ["'self'"],
@@ -76,6 +94,9 @@ export const onRequest = defineMiddleware(async (context, next) => {
     if (!ORIGIN_EXEMPT.includes(url.pathname) && !sameOrigin(request, url)) {
       return applySecurityHeaders(json({ ok: false, error: 'Request blocked: it did not come from shivshield.com.' }, 403), url.pathname);
     }
+    if (bodyTooLarge(request, url.pathname)) {
+      return applySecurityHeaders(json({ ok: false, error: 'Request too large.' }, 413), url.pathname);
+    }
   }
 
   const session = await loadSession(env, request, url);
@@ -85,6 +106,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
   }
 
   const response = await next();
+  // Retention clean-up after the response, at most about once an hour. It never throws.
+  const purge = housekeeping(env.DB);
+  if (locals.runtime.ctx?.waitUntil) locals.runtime.ctx.waitUntil(purge);
+  else await purge;
   // Responses from fetch() or redirects can be immutable; copy before editing headers.
   const mutable = new Response(response.body, response);
   return applySecurityHeaders(mutable, url.pathname);

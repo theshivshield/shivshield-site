@@ -56,7 +56,7 @@ const short = (id: string) => platforms.find((p) => p.id === id)?.short ?? id;
       <div class="grid grid-2 two">
         <section class="card">
           <h2 class="h-sm">Give or remove access</h2>
-          <p class="small muted">For bank transfers, corporate batches or scholarships. The student must have created an account first.</p>
+          <p class="small muted">For bank transfers, corporate batches or scholarships. The student must have created an account first. Accounts that are never confirmed by email are deleted after 2 days unless they have course access or an order.</p>
           <form class="form" method="post" action="/api/studio/enrol">
             <label>Student email <input name="email" type="email" required maxlength="200" /></label>
             <div class="row">
@@ -109,7 +109,7 @@ const short = (id: string) => platforms.find((p) => p.id === id)?.short ?? id;
                 <td class="small">{o.provider}<br /><span class="muted">{o.provider_payment_id}</span></td>
                 <td>{o.status}</td>
                 <td>{o.status === 'paid' && (
-                  <form method="post" action="/api/studio/enrol" data-confirm="Mark this order refunded and remove the course? Issue the refund itself in the Razorpay or Stripe dashboard.">
+                  <form method="post" action="/api/studio/enrol" data-confirm="Mark this order refunded? The course is removed unless another paid order for it remains. Issue the refund itself in the Razorpay or Stripe dashboard.">
                     <input type="hidden" name="action" value="refund" /><input type="hidden" name="order" value={o.id} />
                     <button class="btn btn-ghost btn-sm" type="submit">Mark refunded</button>
                   </form>
@@ -140,7 +140,7 @@ const short = (id: string) => platforms.find((p) => p.id === id)?.short ?? id;
         </table>
       </div>
       {leads.results.length === 0 && <p class="muted">No enquiries yet.</p>}
-      <p class="small muted">Enquiries are deleted automatically after 13 months, in line with the privacy policy.</p>
+      <p class="small muted">Enquiries are deleted automatically 12 months after they arrive, in line with the privacy policy.</p>
     </div>
   </div>
   <script is:inline src="/js/studio.js" defer></script>

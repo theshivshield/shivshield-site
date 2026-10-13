@@ -11,8 +11,10 @@ export const ERRORS: Record<string, string> = {
   credentials: 'Email or password is incorrect.',
   code: 'That code is incorrect or has expired. Check the latest email, or start again.',
   code_expired: 'That code has expired or was used too many times. Please sign in again to get a new one.',
+  code_locked: 'Too many wrong codes for this account. Please try again tomorrow, or contact info@shivshield.com.',
   resend_wait: 'Please wait a minute before asking for another code.',
   consent: 'Please accept the terms and privacy policy to continue.',
+  adult: 'Please confirm that you are 18 or older.',
   too_short: 'Your password must be at least 12 characters. A short sentence is easy to remember and hard to guess.',
   same_as_email: 'Your password cannot be your email address.',
   breached: 'That password has appeared in a known data breach. Please choose a different one.',
@@ -36,13 +38,13 @@ export const NOTICES: Record<string, string> = {
   reset: 'Your password has been changed. Please sign in with your new password.',
   password_changed: 'Your password has been changed and your other devices have been signed out.',
   sessions_revoked: 'All your other devices have been signed out.',
-  code_sent: 'We sent a new code. Check your inbox (and the spam folder).',
+  code_sent: 'If a new code can be sent, it is on its way. You can ask for one once a minute, up to 3 times. Check your inbox (and the spam folder).',
   delete_requested: 'Your account has been deleted. We have kept only the records Indian tax law requires.',
   paid: 'Payment received. Your course is ready below.',
   uploaded: 'Upload complete.',
   saved: 'Saved.',
   enrolled: 'Access granted.',
-  refunded: 'Order marked as refunded and access removed.',
+  refunded: 'Order marked as refunded. The course was removed unless another paid order for it remains.',
 };
 
 export function messageFrom(url: URL): { error?: string; notice?: string } {

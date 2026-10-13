@@ -21,11 +21,11 @@ const [outline, assets] = await Promise.all([
     .all<{ id: string; module: number; kind: string; title: string; filename: string | null; size: number | null; status: string; duration_seconds: number | null; created_at: string }>(),
 ]);
 const setup: { label: string; ok: boolean; note?: string }[] = [
-  { label: 'Email codes (Resend)', ok: !!(env.RESEND_API_KEY && env.EMAIL_FROM), note: env.DEV_LOG_EMAILS === 'true' && !env.RESEND_API_KEY ? 'printed to the log (development only)' : '' },
+  { label: 'Email codes (Resend)', ok: !!(env.RESEND_API_KEY && env.EMAIL_FROM), note: env.DEV_LOG_EMAILS === 'true' && !env.RESEND_API_KEY && ['localhost', '127.0.0.1'].includes(Astro.url.hostname) ? 'printed to the log (development only)' : '' },
   { label: 'Video storage (Cloudflare Stream)', ok: streamReady(env) },
   { label: 'Document storage (Cloudflare R2)', ok: !!env.FILES },
-  { label: 'Rupee payments (Razorpay)', ok: razorpayReady(env) && !!env.RAZORPAY_WEBHOOK_SECRET },
-  { label: 'Dollar payments (Stripe)', ok: stripeReady(env) && !!env.STRIPE_WEBHOOK_SECRET },
+  { label: 'Rupee payments (Razorpay)', ok: razorpayReady(env, Astro.url) && !!env.RAZORPAY_WEBHOOK_SECRET },
+  { label: 'Dollar payments (Stripe)', ok: stripeReady(env, Astro.url) && !!env.STRIPE_WEBHOOK_SECRET },
 ];
 const accept = Object.keys(DOCUMENT_TYPES).map((e) => '.' + e).join(',');
 const size = (b: number | null) => (!b ? '' : b >= 1024 ** 3 ? `${(b / 1024 ** 3).toFixed(1)} GB` : b >= 1024 ** 2 ? `${(b / 1024 ** 2).toFixed(1)} MB` : b >= 1024 ? `${Math.round(b / 1024)} KB` : `${b} bytes`);

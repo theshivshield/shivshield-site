@@ -1,14 +1,16 @@
 import type { APIRoute } from 'astro';
 import { audit, field, json } from '../../../../lib/http';
-import { fulfilOrder, verifyRazorpayCheckout, type OrderRow } from '../../../../lib/payments';
+import { fulfilOrder, razorpayReady, verifyRazorpayCheckout, type OrderRow } from '../../../../lib/payments';
+import { ERRORS } from '../../../../lib/messages';
 
 export const prerender = false;
 
 /** Called by the Razorpay checkout success handler with the signed payment details. */
-export const POST: APIRoute = async ({ request, locals }) => {
+export const POST: APIRoute = async ({ request, locals, url }) => {
   const env = locals.runtime.env;
   const user = locals.user;
   if (!user) return json({ ok: false }, 401);
+  if (!razorpayReady(env, url)) return json({ ok: false, error: ERRORS.payment_unavailable }, 503);
   const form = await request.formData();
   const rzpOrderId = field(form, 'razorpay_order_id', 64);
   const paymentId = field(form, 'razorpay_payment_id', 64);
@@ -25,7 +27,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
     .first<OrderRow>();
   if (!order) return json({ ok: false, error: 'Order not found.' }, 404);
   // The signature proves Razorpay issued this payment for this order, whose amount we set.
-  const result = await fulfilOrder(env, order.id, { paymentId, amount: order.amount, currency: order.currency, provider: 'razorpay' }, locals.ipHash);
+  const result = await fulfilOrder(env, order.id, { paymentId, amount: order.amount, currency: order.currency, provider: 'razorpay' }, locals.ipHash, url.hostname);
   if (result === 'paid' || result === 'already') return json({ ok: true, redirect: `/account?m=paid&order=${order.id}` });
   return json({ ok: false, error: 'Payment could not be matched to your order. Contact info@shivshield.com.' }, 409);
 };

@@ -9,7 +9,7 @@ export const prerender = false;
 
 /** Creates a one-time resumable upload URL; the studio page then uploads straight to Stream. */
 export const POST: APIRoute = async (context) => {
-  const { request, locals } = context;
+  const { request, locals, url } = context;
   const env = locals.runtime.env;
   try {
     const admin = requireAdmin(context);
@@ -23,12 +23,12 @@ export const POST: APIRoute = async (context) => {
     if (!/\.(mp4|mov|mkv|webm|m4v|avi)$/i.test(filename)) throw new InputError('file_type');
 
     const id = randomId();
-    const upload = await createStreamUpload(env, { size, name: `${platformId} m${module}: ${title}`, creator: admin.id });
+    const upload = await createStreamUpload(env, { size, name: `${platformId} m${module}: ${title}`, creator: admin.id, url });
     await env.DB.prepare(
       `INSERT INTO assets (id, platform, module, kind, title, filename, stream_uid, size, status, created_by)
        VALUES (?1, ?2, ?3, 'video', ?4, ?5, ?6, ?7, 'uploading', ?8)`,
     ).bind(id, platformId, module, title, filename.slice(0, 200), upload.uid, size, admin.id).run();
-    await audit(env.DB, 'studio.video_upload_started', { userId: admin.id, ipHash: locals.ipHash, detail: { assetId: id, platformId, module, size } });
+    await audit(env.DB, 'studio.video_upload_started', { userId: admin.id, ipHash: locals.ipHash, detail: { assetId: id, platformId, module, size, originsLocked: upload.originsLocked } });
     return json({ ok: true, assetId: id, uploadUrl: upload.uploadUrl });
   } catch (err) {
     if (err instanceof InputError) return json({ ok: false, error: ERRORS[err.code] ?? ERRORS.server }, err.code === 'forbidden' ? 403 : 400);

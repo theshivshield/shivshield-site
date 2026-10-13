@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { checkPassword, createChallenge, decoyChallengeCookie, isAdminEmail, CONSENT_VERSION } from '../../../lib/auth';
+import { checkPassword, createChallenge, decoyChallengeCookie, isAdminEmail } from '../../../lib/auth';
 import { hashPassword, randomId } from '../../../lib/crypto';
 import { codeEmail, existingAccountEmail, sendEmail } from '../../../lib/email';
 import { audit, emailField, field, InputError, passwordField, rateLimit, redirect, safeNext, verifyTurnstile } from '../../../lib/http';
@@ -22,6 +22,7 @@ export const POST: APIRoute = handler('/register', async (context) => {
   const password = passwordField(form, 'password');
   if (password !== passwordField(form, 'confirm')) throw new InputError('mismatch');
   if (field(form, 'consent', 5) !== 'yes') throw new InputError('consent');
+  if (field(form, 'adult', 5) !== 'yes') throw new InputError('adult');
   const problem = await checkPassword(password, email);
   if (problem) throw new InputError(problem);
 
@@ -32,21 +33,23 @@ export const POST: APIRoute = handler('/register', async (context) => {
     // Do not reveal that the account exists: show the same "check your email" step,
     // and tell the real owner by email instead.
     await audit(env.DB, 'auth.register_existing', { userId: existing.id, ipHash: locals.ipHash });
-    try { await sendEmail(env, existingAccountEmail(email)); } catch { /* best effort */ }
+    try { await sendEmail(env, existingAccountEmail(email), url.hostname); } catch { /* best effort */ }
     return redirect(withQuery('/login/verify', { next }), 303, { 'Set-Cookie': decoyChallengeCookie(url) });
   }
 
   const id = randomId();
   const role = isAdminEmail(env, email) ? 'admin' : 'student';
+  // No consent is recorded yet (empty version): anyone can type any address here. It is recorded
+  // when the emailed code proves the address is theirs (verify.ts).
   await env.DB.prepare(
-    'INSERT INTO users (id, email, name, password_hash, role, consent_version) VALUES (?1, ?2, ?3, ?4, ?5, ?6)',
-  ).bind(id, email, name, passwordHash, role, CONSENT_VERSION).run();
+    "INSERT INTO users (id, email, name, password_hash, role, consent_version) VALUES (?1, ?2, ?3, ?4, ?5, '')",
+  ).bind(id, email, name, passwordHash, role).run();
   await audit(env.DB, 'auth.registered', { userId: id, ipHash: locals.ipHash });
 
   // The first sign-in code doubles as email verification.
   const { cookie, code } = await createChallenge(env, url, id, 'login', next);
   try {
-    await sendEmail(env, codeEmail(email, code, 'login'));
+    await sendEmail(env, codeEmail(email, code, 'login'), url.hostname);
   } catch {
     return fail(context, back, 'email_down', 503);
   }

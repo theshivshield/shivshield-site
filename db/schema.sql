@@ -38,6 +38,8 @@ CREATE TABLE IF NOT EXISTS users (
   password_changed_at TEXT NOT NULL DEFAULT (datetime('now')),
   deleted_at TEXT
 );
+-- Accounts never confirmed by email are deleted after 2 days (src/lib/housekeeping.ts).
+CREATE INDEX IF NOT EXISTS users_unverified ON users (created_at) WHERE email_verified_at IS NULL;
 
 -- Signed-in sessions. Only a SHA-256 hash of the cookie token is stored.
 CREATE TABLE IF NOT EXISTS sessions (
@@ -51,6 +53,7 @@ CREATE TABLE IF NOT EXISTS sessions (
 );
 CREATE INDEX IF NOT EXISTS sessions_user ON sessions (user_id);
 CREATE INDEX IF NOT EXISTS sessions_expires ON sessions (expires_at);
+CREATE INDEX IF NOT EXISTS sessions_created ON sessions (created_at);
 
 -- One-time email codes for sign-in MFA and password reset.
 CREATE TABLE IF NOT EXISTS challenges (
@@ -67,6 +70,7 @@ CREATE TABLE IF NOT EXISTS challenges (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS challenges_user ON challenges (user_id);
+CREATE INDEX IF NOT EXISTS challenges_expires ON challenges (expires_at);
 
 -- Fixed-window rate limit counters.
 CREATE TABLE IF NOT EXISTS rate_limits (
@@ -114,6 +118,17 @@ CREATE TABLE IF NOT EXISTS payment_events (
   provider TEXT NOT NULL,
   type TEXT NOT NULL,
   received_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- Payments the provider refunded or charged back before they were confirmed here. A late
+-- confirmation of one of these is refused; another payment on the same order can still complete it.
+CREATE TABLE IF NOT EXISTS reversed_payments (
+  provider TEXT NOT NULL,
+  payment_id TEXT NOT NULL,
+  order_id TEXT NOT NULL,
+  reason TEXT NOT NULL,
+  at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (provider, payment_id)
 );
 
 -- Course access. A live-batch enrolment also includes the self-paced material.

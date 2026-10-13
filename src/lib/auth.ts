@@ -3,7 +3,8 @@
 // Sign-in is two steps for every account: password (plus Turnstile), then a 6-digit code
 // sent to the account's email. A session is only created after both succeed.
 import { hmacSha256Hex, randomDigits, randomToken, sha1Hex, sha256Hex, timingSafeEqual } from './crypto';
-import { clearCookie, readCookie, setCookie } from './http';
+import { audit, clearCookie, rateLimit, rateLimitRefund, readCookie, setCookie } from './http';
+import { site } from '../data/content';
 
 export interface SessionUser {
   id: string;
@@ -26,10 +27,14 @@ export const CHALLENGE_TTL_SECONDS = 600;
 export const MAX_CODE_ATTEMPTS = 5;
 export const MAX_CODE_SENDS = 4;
 export const RESEND_GAP_SECONDS = 60;
+/** Wrong codes allowed per account and purpose in each window, across all of its challenges. */
+export const MAX_CODE_FAILURES = 10;
+const CODE_FAILURE_WINDOW_SECONDS = 24 * 3600;
 
 export const PASSWORD_MIN = 12;
 export const PASSWORD_MAX = 128;
-export const CONSENT_VERSION = 'privacy-policy-2026-10-12';
+/** Follows the "Policies last updated" date, so a policy edit changes the version recorded. */
+export const CONSENT_VERSION = `privacy-policy-${site.lastPolicyUpdate}`;
 
 const sqlTime = (d: Date) => d.toISOString().replace('T', ' ').slice(0, 19);
 export const sqlNow = () => sqlTime(new Date());
@@ -41,6 +46,21 @@ export function isAdminEmail(env: Env, email: string): boolean {
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean)
     .includes(email.toLowerCase());
+}
+
+/** Salted hash of an address for rate-limit keys, so the rate_limits table holds no email addresses. */
+export async function emailRateKey(env: Env, email: string): Promise<string> {
+  return (await sha256Hex((env.IP_HASH_SALT || '') + email.toLowerCase())).slice(0, 32);
+}
+
+/** True while a rateLimit() counter is below its limit. Reads the counter without adding to it. */
+export async function underRateLimit(db: D1Database, key: string, limit: number, windowSeconds: number): Promise<boolean> {
+  const now = Math.floor(Date.now() / 1000);
+  const row = await db
+    .prepare('SELECT count FROM rate_limits WHERE key = ?1 AND window_start = ?2')
+    .bind(key, now - (now % windowSeconds))
+    .first<{ count: number }>();
+  return (row?.count ?? 0) < limit;
 }
 
 // Password policy (NIST SP 800-63B style: length, no composition rules, breached-list check)
@@ -118,14 +138,26 @@ export async function loadSession(
     await env.DB.prepare('DELETE FROM sessions WHERE id = ?1').bind(id).run();
     return null;
   }
+  // Admin needs both the stored role and the ADMIN_EMAILS secret, checked on every request, so
+  // removing an address from the secret ends admin access at once. The stored role is brought
+  // back in line and the account's other sessions end. Adding an address takes effect at the
+  // next password sign-in (login.ts), never in a session that already exists.
+  const role = row.role === 'admin' && isAdminEmail(env, row.email) ? 'admin' : 'student';
+  if (role !== row.role) {
+    await env.DB.batch([
+      env.DB.prepare('UPDATE users SET role = ?2 WHERE id = ?1').bind(row.id, role),
+      env.DB.prepare('DELETE FROM sessions WHERE user_id = ?1 AND id != ?2').bind(row.id, id),
+    ]);
+    await audit(env.DB, 'auth.admin_role_removed', { userId: row.id });
+  }
   // Sliding expiry, written at most every 10 minutes to keep database writes low.
   if (now - Date.parse(row.last_seen_at + 'Z') > LAST_SEEN_UPDATE_SECONDS * 1000) {
-    const idle = row.role === 'admin' ? ADMIN_IDLE_SECONDS : STUDENT_IDLE_SECONDS;
+    const idle = role === 'admin' ? ADMIN_IDLE_SECONDS : STUDENT_IDLE_SECONDS;
     await env.DB.prepare('UPDATE sessions SET last_seen_at = ?2, expires_at = ?3 WHERE id = ?1')
       .bind(id, sqlNow(), sqlIn(idle))
       .run();
   }
-  return { user: { id: row.id, email: row.email, name: row.name, role: row.role }, sessionId: id };
+  return { user: { id: row.id, email: row.email, name: row.name, role }, sessionId: id };
 }
 
 export async function destroySession(env: Env, url: URL, sessionId: string | null): Promise<string[]> {
@@ -143,6 +175,34 @@ async function codeHash(env: Env, challengeId: string, code: string): Promise<st
   return hmacSha256Hex(env.AUTH_SECRET, `${challengeId}:${code}`);
 }
 
+/**
+ * Prepares a challenge: the cookie to set, the code to email and save(), which writes it. A caller
+ * that must answer before any database write (so known and unknown emails look the same) runs
+ * save() after the response.
+ */
+export async function prepareChallenge(
+  env: Env,
+  url: URL,
+  userId: string,
+  purpose: 'login' | 'reset',
+  nextPath: string | null,
+): Promise<{ cookie: string; code: string; save: () => Promise<unknown> }> {
+  const token = randomToken(32);
+  const id = await sha256Hex(token);
+  const code = randomDigits(6);
+  const hash = await codeHash(env, id, code);
+  const expiresAt = sqlIn(CHALLENGE_TTL_SECONDS);
+  // Only one open challenge per account and purpose.
+  const save = () =>
+    env.DB.batch([
+      env.DB.prepare('DELETE FROM challenges WHERE user_id = ?1 AND purpose = ?2').bind(userId, purpose),
+      env.DB.prepare(
+        'INSERT INTO challenges (id, user_id, purpose, code_hash, expires_at, next_path) VALUES (?1, ?2, ?3, ?4, ?5, ?6)',
+      ).bind(id, userId, purpose, hash, expiresAt, nextPath),
+    ]);
+  return { cookie: setCookie(url, CHALLENGE_COOKIE, token, CHALLENGE_TTL_SECONDS), code, save };
+}
+
 /** Creates a challenge and returns the cookie to set plus the code to email. */
 export async function createChallenge(
   env: Env,
@@ -151,17 +211,9 @@ export async function createChallenge(
   purpose: 'login' | 'reset',
   nextPath: string | null,
 ): Promise<{ cookie: string; code: string }> {
-  const token = randomToken(32);
-  const id = await sha256Hex(token);
-  const code = randomDigits(6);
-  // Only one open challenge per account and purpose.
-  await env.DB.batch([
-    env.DB.prepare('DELETE FROM challenges WHERE user_id = ?1 AND purpose = ?2').bind(userId, purpose),
-    env.DB.prepare(
-      'INSERT INTO challenges (id, user_id, purpose, code_hash, expires_at, next_path) VALUES (?1, ?2, ?3, ?4, ?5, ?6)',
-    ).bind(id, userId, purpose, await codeHash(env, id, code), sqlIn(CHALLENGE_TTL_SECONDS), nextPath),
-  ]);
-  return { cookie: setCookie(url, CHALLENGE_COOKIE, token, CHALLENGE_TTL_SECONDS), code };
+  const { cookie, code, save } = await prepareChallenge(env, url, userId, purpose, nextPath);
+  await save();
+  return { cookie, code };
 }
 
 /** A cookie for a challenge that does not exist, so unknown emails look identical to known ones. */
@@ -202,37 +254,63 @@ export async function findChallenge(env: Env, request: Request, url: URL, purpos
   return row;
 }
 
-export type CodeResult = 'ok' | 'wrong' | 'expired';
+/** 'locked' means the account has had too many wrong codes for this purpose recently. */
+export type CodeResult = 'ok' | 'wrong' | 'expired' | 'locked';
 
-/** Checks a code, counting the attempt first so parallel guesses cannot exceed the limit. */
-export async function checkCode(env: Env, challenge: ChallengeRow, code: string): Promise<CodeResult> {
+/** Marks a challenge used. Returns false if it was already used, so only one request can win. */
+export async function consumeChallenge(env: Env, challengeId: string): Promise<boolean> {
+  const consumed = await env.DB.prepare(
+    'UPDATE challenges SET consumed_at = ?2 WHERE id = ?1 AND consumed_at IS NULL RETURNING id',
+  )
+    .bind(challengeId, sqlNow())
+    .first();
+  return !!consumed;
+}
+
+/**
+ * Checks a code. A challenge allows MAX_CODE_ATTEMPTS guesses in all (a resend does not add any)
+ * and is closed once they are used. Each account also allows MAX_CODE_FAILURES wrong codes a day
+ * per purpose across all its challenges, so new challenges do not bring new guesses. Both are
+ * counted before the comparison so parallel guesses cannot exceed them; a right code is then
+ * taken back off the account's count. With consume = false a right code leaves the challenge
+ * open, and the caller calls consumeChallenge once the rest of the request is accepted.
+ */
+export async function checkCode(env: Env, challenge: ChallengeRow, code: string, consume = true): Promise<CodeResult> {
   const updated = await env.DB.prepare(
     'UPDATE challenges SET attempts = attempts + 1 WHERE id = ?1 AND attempts < ?2 AND consumed_at IS NULL RETURNING attempts',
   )
     .bind(challenge.id, MAX_CODE_ATTEMPTS)
     .first<{ attempts: number }>();
-  if (!updated) return 'expired';
-  if (!/^\d{6}$/.test(code)) return 'wrong';
-  const ok = timingSafeEqual(await codeHash(env, challenge.id, code), challenge.code_hash);
-  if (!ok) return 'wrong';
-  const consumed = await env.DB.prepare(
-    'UPDATE challenges SET consumed_at = ?2 WHERE id = ?1 AND consumed_at IS NULL RETURNING id',
-  )
-    .bind(challenge.id, sqlNow())
-    .first();
-  return consumed ? 'ok' : 'expired';
+  if (!updated) {
+    await consumeChallenge(env, challenge.id);
+    return 'expired';
+  }
+  const failureKey = `codefail:${challenge.purpose}:${challenge.user_id}`;
+  if (!(await rateLimit(env.DB, failureKey, MAX_CODE_FAILURES, CODE_FAILURE_WINDOW_SECONDS))) return 'locked';
+  const ok = /^\d{6}$/.test(code) && timingSafeEqual(await codeHash(env, challenge.id, code), challenge.code_hash);
+  if (!ok) {
+    if (updated.attempts < MAX_CODE_ATTEMPTS) return 'wrong';
+    await consumeChallenge(env, challenge.id);
+    return 'expired';
+  }
+  await rateLimitRefund(env.DB, failureKey, CODE_FAILURE_WINDOW_SECONDS);
+  if (!consume) return 'ok';
+  return (await consumeChallenge(env, challenge.id)) ? 'ok' : 'expired';
 }
 
-/** Issues a fresh code for an open challenge, respecting the resend gap and send limit. */
+/**
+ * Issues a fresh code for an open challenge, respecting the resend gap and send limit. The new
+ * code shares the challenge's remaining guesses; it does not bring new ones.
+ */
 export async function resendCode(env: Env, challenge: ChallengeRow): Promise<string | null> {
-  if (challenge.sends >= MAX_CODE_SENDS) return null;
+  if (challenge.sends >= MAX_CODE_SENDS || challenge.attempts >= MAX_CODE_ATTEMPTS) return null;
   if (Date.now() - Date.parse(challenge.last_sent_at + 'Z') < RESEND_GAP_SECONDS * 1000) return null;
   const code = randomDigits(6);
   const updated = await env.DB.prepare(
-    `UPDATE challenges SET code_hash = ?2, sends = sends + 1, attempts = 0, last_sent_at = ?3, expires_at = ?4
-      WHERE id = ?1 AND sends = ?5 AND consumed_at IS NULL RETURNING id`,
+    `UPDATE challenges SET code_hash = ?2, sends = sends + 1, last_sent_at = ?3, expires_at = ?4
+      WHERE id = ?1 AND sends = ?5 AND attempts < ?6 AND consumed_at IS NULL RETURNING id`,
   )
-    .bind(challenge.id, await codeHash(env, challenge.id, code), sqlNow(), sqlIn(CHALLENGE_TTL_SECONDS), challenge.sends)
+    .bind(challenge.id, await codeHash(env, challenge.id, code), sqlNow(), sqlIn(CHALLENGE_TTL_SECONDS), challenge.sends, MAX_CODE_ATTEMPTS)
     .first();
   return updated ? code : null;
 }

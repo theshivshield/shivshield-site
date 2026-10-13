@@ -10,7 +10,11 @@ export interface Mail {
 
 export class EmailNotConfigured extends Error {}
 
-export async function sendEmail(env: Env, mail: Mail): Promise<void> {
+/**
+ * Sends through Resend. DEV_LOG_EMAILS prints the email to the log instead, but only when the
+ * request's hostname (passed in by the caller) is local, so the flag does nothing in production.
+ */
+export async function sendEmail(env: Env, mail: Mail, hostname = ''): Promise<void> {
   if (env.RESEND_API_KEY && env.EMAIL_FROM) {
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
@@ -26,12 +30,26 @@ export async function sendEmail(env: Env, mail: Mail): Promise<void> {
     if (!res.ok) throw new Error(`Email provider returned ${res.status}`);
     return;
   }
-  if (env.DEV_LOG_EMAILS === 'true') {
+  if (env.DEV_LOG_EMAILS === 'true' && (hostname === 'localhost' || hostname === '127.0.0.1')) {
     // Local development only. Never set DEV_LOG_EMAILS in production.
     console.log(JSON.stringify({ event: 'dev.email', to: mail.to, subject: mail.subject, text: mail.text }));
     return;
   }
   throw new EmailNotConfigured('No email provider configured');
+}
+
+/**
+ * Runs email work after the response is sent (waitUntil) when the runtime offers it, otherwise
+ * before returning. Either way the response does not depend on whether the account exists or
+ * the email went out. Errors are logged, never thrown.
+ */
+export async function sendLater(locals: App.Locals, work: () => Promise<unknown>): Promise<void> {
+  const task = work().catch((err) => {
+    console.error(JSON.stringify({ event: 'email.send_failed', error: err instanceof Error ? err.message : String(err) }));
+  });
+  const ctx = locals.runtime?.ctx;
+  if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(task);
+  else await task;
 }
 
 const SIGNATURE = '\n\nShivShield\nhttps://shivshield.com\n\nIf you did not request this, you can ignore this email. Your account is safe.';

@@ -1,10 +1,13 @@
 import { createHmac } from 'node:crypto';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { hashPassword, randomDigits, timingSafeEqual, verifyPassword, DUMMY_PASSWORD_HASH } from '../src/lib/crypto';
 import { cookieName, safeNext, sameOrigin, setCookie, EMAIL_RE } from '../src/lib/http';
 import { checkDocument, contentDisposition, documentKey, safeFilename } from '../src/lib/media';
 import { verifyRazorpayCheckout, verifyRazorpayWebhook, verifyStripeWebhook } from '../src/lib/payments';
 import { findProduct, minorAmount } from '../src/lib/courses';
+import { emailRateKey, CONSENT_VERSION } from '../src/lib/auth';
+import { EmailNotConfigured, sendEmail, sendLater } from '../src/lib/email';
+import { site } from '../src/data/content';
 
 const env = {
   RAZORPAY_KEY_ID: 'rzp_test_x',
@@ -129,5 +132,43 @@ describe('prices come from the course files', () => {
     expect(findProduct('selfpaced-unknown')).toBeNull();
     expect(findProduct('free-idira')).toBeNull();
     expect(findProduct('live-sailpoint')?.available).toBe(false);
+  });
+});
+
+describe('email and consent records', () => {
+  const mail = { to: 'student@example.com', subject: '123456 is your code', text: 'Your code is: 123456' };
+  it('prints emails to the log only for local requests', async () => {
+    const env = { DEV_LOG_EMAILS: 'true' } as unknown as Env;
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    await expect(sendEmail(env, mail, 'shivshield.com')).rejects.toBeInstanceOf(EmailNotConfigured);
+    await expect(sendEmail(env, mail)).rejects.toBeInstanceOf(EmailNotConfigured);
+    expect(log).not.toHaveBeenCalled();
+    await sendEmail(env, mail, '127.0.0.1');
+    await sendEmail(env, mail, 'localhost');
+    expect(log).toHaveBeenCalledTimes(2);
+    log.mockRestore();
+  });
+  it('sends after the response when the runtime allows it, and never throws', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const waited: Promise<unknown>[] = [];
+    const locals = { runtime: { ctx: { waitUntil: (p: Promise<unknown>) => waited.push(p) } } } as unknown as App.Locals;
+    await sendLater(locals, async () => { throw new Error('provider down'); });
+    expect(waited).toHaveLength(1);
+    await waited[0];
+    let ran = false;
+    await sendLater({ runtime: {} } as unknown as App.Locals, async () => { ran = true; });
+    expect(ran).toBe(true);
+    expect(error).toHaveBeenCalledTimes(1);
+    error.mockRestore();
+  });
+  it('records the policy version shown on the policy pages', () => {
+    expect(CONSENT_VERSION).toBe(`privacy-policy-${site.lastPolicyUpdate}`);
+  });
+  it('keeps email addresses out of rate-limit keys', async () => {
+    const env = { IP_HASH_SALT: 'salt' } as unknown as Env;
+    const key = await emailRateKey(env, 'Student@Example.com');
+    expect(key).toMatch(/^[0-9a-f]{32}$/);
+    expect(await emailRateKey(env, 'student@example.com')).toBe(key);
+    expect(await emailRateKey({ IP_HASH_SALT: 'other' } as unknown as Env, 'student@example.com')).not.toBe(key);
   });
 });

@@ -8,7 +8,7 @@ import { fail, handler, requireUser } from '../../../lib/route';
 export const prerender = false;
 
 export const POST: APIRoute = handler('/account/security', async (context) => {
-  const { request, locals } = context;
+  const { request, url, locals } = context;
   const env = locals.runtime.env;
   const user = requireUser(context);
   const form = await request.formData();
@@ -26,11 +26,14 @@ export const POST: APIRoute = handler('/account/security', async (context) => {
   if (problem) throw new InputError(problem);
 
   const now = sqlNow();
-  await env.DB.prepare('UPDATE users SET password_hash = ?2, password_changed_at = ?3, updated_at = ?3 WHERE id = ?1')
-    .bind(user.id, await hashPassword(password, env.PASSWORD_PEPPER), now)
-    .run();
+  await env.DB.batch([
+    env.DB.prepare('UPDATE users SET password_hash = ?2, password_changed_at = ?3, updated_at = ?3 WHERE id = ?1')
+      .bind(user.id, await hashPassword(password, env.PASSWORD_PEPPER), now),
+    // Cancels any code already sent, such as a sign-in started elsewhere with the old password.
+    env.DB.prepare('DELETE FROM challenges WHERE user_id = ?1').bind(user.id),
+  ]);
   await destroyOtherSessions(env, user.id, locals.sessionId);
   await audit(env.DB, 'account.password_changed', { userId: user.id, ipHash: locals.ipHash });
-  try { await sendEmail(env, passwordChangedEmail(user.email)); } catch { /* best effort */ }
+  try { await sendEmail(env, passwordChangedEmail(user.email), url.hostname); } catch { /* best effort */ }
   return redirect('/account/security?m=password_changed');
 });

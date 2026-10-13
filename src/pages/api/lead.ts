@@ -12,7 +12,6 @@ const COURSES = ['', 'idira', 'beyondtrust', 'sailpoint', 'okta', 'entra'] as co
 const SERVICES = ['', 'Team training', 'Implementation', 'Health check or upgrade', 'Managed support', 'Something else'] as const;
 const SLOTS = ['', 'Weekday evening (IST)', 'Weekend morning (IST)', 'Weekend evening (IST)', "I'm outside India: suggest a time"] as const;
 const PHONE_RE = /^[+0-9 ()-]{7,20}$/;
-const LEAD_RETENTION_DAYS = 395;
 const MAX_BODY = 16 * 1024;
 
 function respond(request: Request, status: number, error?: string): Response {
@@ -47,19 +46,18 @@ export const POST: APIRoute = async ({ request, url, locals }) => {
     if (lead.teamSize && !/^\d{1,5}$/.test(lead.teamSize)) throw new InputError('invalid_option');
     if (lead.kind === 'corporate' && !lead.company) throw new InputError('missing');
     if (field(form, 'consent', 5) !== 'yes') throw new InputError('consent');
+    // The courses are for adults only (privacy policy), so every form asks for confirmation.
+    if (field(form, 'adult', 5) !== 'yes') throw new InputError('adult');
 
-    await env.DB.batch([
-      env.DB.prepare(
-        `INSERT INTO leads (kind, name, email, phone, course, company, service, team_size, slot, message, consent_text, ip_hash, user_agent)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)`,
-      ).bind(lead.kind, lead.name, lead.email, lead.phone, lead.course, lead.company, lead.service, lead.teamSize, lead.slot, lead.message, CONSENT_VERSION, locals.ipHash, userAgent(request)),
-      // Retention: delete enquiries older than the privacy policy allows.
-      env.DB.prepare(`DELETE FROM leads WHERE created_at < datetime('now', '-${LEAD_RETENTION_DAYS} days')`),
-    ]);
+    // Old enquiries are deleted by lib/housekeeping.ts (LEAD_RETENTION_DAYS), not here.
+    await env.DB.prepare(
+      `INSERT INTO leads (kind, name, email, phone, course, company, service, team_size, slot, message, consent_text, ip_hash, user_agent)
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)`,
+    ).bind(lead.kind, lead.name, lead.email, lead.phone, lead.course, lead.company, lead.service, lead.teamSize, lead.slot, lead.message, CONSENT_VERSION, locals.ipHash, userAgent(request)).run();
     if (env.NOTIFY_EMAIL) {
       const lines = Object.entries(lead).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`);
       try {
-        await sendEmail(env, { to: env.NOTIFY_EMAIL, subject: `New ${lead.kind} enquiry${lead.course ? ` (${lead.course})` : ''}`, text: lines.join('\n'), replyTo: lead.email });
+        await sendEmail(env, { to: env.NOTIFY_EMAIL, subject: `New ${lead.kind} enquiry${lead.course ? ` (${lead.course})` : ''}`, text: lines.join('\n'), replyTo: lead.email }, url.hostname);
       } catch (err) {
         console.error(JSON.stringify({ event: 'lead.notify_failed', error: String(err) }));
       }

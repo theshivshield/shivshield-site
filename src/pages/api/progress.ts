@@ -6,10 +6,17 @@ import { handler, requireUser } from '../../lib/route';
 
 export const prerender = false;
 
+/** The form is four short fields; anything bigger is refused before it is read. */
+const MAX_BODY = 4 * 1024;
+
 export const POST: APIRoute = handler('/account', async (context) => {
   const { request, locals } = context;
   const env = locals.runtime.env;
   const user = requireUser(context);
+  // Size (a missing length means a streamed body) and rate are checked before the body is read.
+  const length = Number(request.headers.get('Content-Length') ?? NaN);
+  if (!(length >= 0 && length <= MAX_BODY)) return json({ ok: false }, 413);
+  if (!(await rateLimit(env.DB, `progress:user:${user.id}`, 120, 3600))) return json({ ok: false }, 429);
   const form = await request.formData();
   const platformId = oneOf(field(form, 'platform', 30, true), platforms.map((p) => p.id));
   const platform = platforms.find((p) => p.id === platformId)!;
@@ -17,7 +24,6 @@ export const POST: APIRoute = handler('/account', async (context) => {
   if (!Number.isInteger(module) || module < 1 || module > platform.curriculum.length) return json({ ok: false }, 400);
   const part = oneOf(field(form, 'part', 10, true), ['lesson', 'lab'] as const);
   const done = field(form, 'done', 5) !== 'false';
-  if (!(await rateLimit(env.DB, `progress:user:${user.id}`, 120, 3600))) return json({ ok: false }, 429);
   if (!(await canOpenModule(env.DB, user.id, platformId, module, user.role === 'admin'))) return json({ ok: false }, 403);
 
   const col = part === 'lesson' ? 'lesson_done_at' : 'lab_done_at';

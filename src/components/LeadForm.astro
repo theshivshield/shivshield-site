@@ -62,6 +62,10 @@ const turnstileKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x00000000000
     <input type="checkbox" name="consent" value="yes" required />
     <span>I agree that ShivShield may use these details to reply to this request, as described in the <a href="/privacy-policy" target="_blank">privacy policy</a>. I can withdraw this consent at any time.</span>
   </label>
+  <label class="consent">
+    <input type="checkbox" name="adult" value="yes" required />
+    <span>I am 18 or older.</span>
+  </label>
   <div class="cf-turnstile" data-sitekey={turnstileKey} data-theme="light"></div>
   <button class="btn btn-primary" type="submit">{submitLabel}</button>
   <p class="form-status" role="status" aria-live="polite"></p>

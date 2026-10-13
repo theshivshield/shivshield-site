@@ -8,7 +8,9 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
   <body>
-    <!-- Sveltia CMS: edits the files in src/content through GitHub; every save is a commit, so any change can be undone. -->
-    <script src="https://unpkg.com/@sveltia/cms@0.225.0/dist/sveltia-cms.js"></script>
+    <!-- Sveltia CMS: edits the files in src/content through GitHub; every save is a commit, so any change can be undone.
+         The integrity hash makes the browser refuse any other file. To upgrade, change the version here and in
+         public/_headers, and set the hash from the new file: openssl dgst -sha384 -binary sveltia-cms.js | openssl base64 -A -->
+    <script src="https://unpkg.com/@sveltia/cms@0.225.0/dist/sveltia-cms.js" integrity="sha384-ogFdy9B8CeHzZkIPPzjI8IXJmGVFHCgfP7x2h8yPN2VE9Babe+gYIDUewT5zDYSl" crossorigin="anonymous"></script>
   </body>
 </html>

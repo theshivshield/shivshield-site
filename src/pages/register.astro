@@ -21,6 +21,10 @@ if (Astro.locals.user) return Astro.redirect(next);
       <input type="checkbox" name="consent" value="yes" required />
       <span>I agree to the <a href="/terms" target="_blank">terms</a> and the <a href="/privacy-policy" target="_blank">privacy policy</a>. ShivShield will use my details to run my account and courses.</span>
     </label>
+    <label class="check">
+      <input type="checkbox" name="adult" value="yes" required />
+      <span>I am 18 or older.</span>
+    </label>
     <Turnstile />
     <button class="btn btn-primary btn-block" type="submit">Create account</button>
   </form>

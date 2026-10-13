@@ -1,8 +1,9 @@
 // Course media storage.
 // - Documents (PDF lab guides, slides, lab files) are kept in a private R2 bucket and are only
 //   served through /api/files/<id> after the student's access is checked.
-// - Videos are kept in Cloudflare Stream with signed URLs required, so a video link copied
-//   out of the page stops working after a few hours.
+// - Videos are kept in Cloudflare Stream with signed URLs required. Each link is signed when the
+//   page is shown, stops working after a few hours and only plays in the viewer's country, and
+//   Stream is told to let only shivshield.com embed the videos.
 import { base64UrlToBytes, bytesToBase64Url } from './crypto';
 
 export const MAX_DOCUMENT_BYTES = 50 * 1024 * 1024; // keeps the request comfortably inside Workers memory limits
@@ -48,10 +49,11 @@ export function checkDocument(filename: string, head: Uint8Array): { ext: string
   if (!type) return null;
   if (type.magic && !type.magic.every((b, i) => head[i] === b)) return null;
   if (!type.magic) {
-    // Text types must decode as UTF-8 with no NUL bytes.
+    // Text types must decode as UTF-8 with no NUL bytes. Streaming mode, because the sample can
+    // end part way through a multi-byte character.
     if (head.includes(0)) return null;
     try {
-      new TextDecoder('utf-8', { fatal: true }).decode(head.slice(0, Math.min(head.length, 4096)));
+      new TextDecoder('utf-8', { fatal: true }).decode(head.slice(0, Math.min(head.length, 4096)), { stream: true });
     } catch {
       return null;
     }
@@ -74,11 +76,18 @@ export function streamReady(env: Env): boolean {
   return !!(env.STREAM_ACCOUNT_ID && env.STREAM_API_TOKEN && env.STREAM_CUSTOMER_CODE && env.STREAM_SIGNING_KEY_ID && env.STREAM_SIGNING_JWK);
 }
 
+/** Sites allowed to embed course videos, plus the local development host so the Studio works there. */
+export function streamAllowedOrigins(url: URL): string[] {
+  const origins = ['shivshield.com', 'www.shivshield.com'];
+  if (url.hostname === 'localhost' || url.hostname === '127.0.0.1') origins.push(url.host);
+  return origins;
+}
+
 /**
  * Starts a resumable (tus) direct upload. The browser then uploads straight to Stream, so large
  * videos never pass through our server. The returned URL is single-use and expires.
  */
-export async function createStreamUpload(env: Env, opts: { size: number; name: string; creator: string }) {
+export async function createStreamUpload(env: Env, opts: { size: number; name: string; creator: string; url: URL }) {
   const meta = [
     `name ${btoa(unescape(encodeURIComponent(opts.name.slice(0, 200))))}`,
     'requiresignedurls',
@@ -97,7 +106,16 @@ export async function createStreamUpload(env: Env, opts: { size: number; name: s
   const location = res.headers.get('Location');
   const uid = res.headers.get('stream-media-id');
   if (!res.ok || !location || !uid) throw new Error(`Stream upload could not be created (${res.status})`);
-  return { uploadUrl: location, uid };
+  // Only our own pages may embed the video. If Stream refuses, the upload still goes ahead (links
+  // stay signed) and the Studio audit entry records originsLocked: false.
+  const edit = await fetch(`https://api.cloudflare.com/client/v4/accounts/${env.STREAM_ACCOUNT_ID}/stream/${encodeURIComponent(uid)}`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${env.STREAM_API_TOKEN}`, 'Content-Type': 'application/json' },
+    // requireSignedURLs is repeated so the edit can never turn signed links off.
+    body: JSON.stringify({ uid, requireSignedURLs: true, allowedOrigins: streamAllowedOrigins(opts.url) }),
+  }).catch(() => null);
+  if (!edit?.ok) console.error(JSON.stringify({ event: 'stream.allowed_origins_failed', uid, status: edit?.status ?? 0 }));
+  return { uploadUrl: location, uid, originsLocked: !!edit?.ok };
 }
 
 export async function streamVideoStatus(env: Env, uid: string): Promise<{ ready: boolean; failed: boolean; duration: number | null }> {
@@ -121,14 +139,28 @@ export async function deleteStreamVideo(env: Env, uid: string): Promise<void> {
   });
 }
 
+/**
+ * Stream access rules for a playback token: play only in the viewer's country (from Cloudflare's
+ * request.cf.country), block everywhere else. No rules when the country is not known.
+ */
+export function streamAccessRules(country?: string | null) {
+  if (!country || !/^[A-Z]{2}$/.test(country) || country === 'XX') return undefined;
+  return [
+    { type: 'ip.geoip.country', action: 'allow', country: [country] },
+    { type: 'any', action: 'block' },
+  ];
+}
+
 /** Signs a short-lived playback token locally (RS256), so no API call is needed per view. */
-export async function signStreamToken(env: Env, uid: string, ttlSeconds = 4 * 3600): Promise<string> {
+export async function signStreamToken(env: Env, uid: string, country?: string | null, ttlSeconds = 4 * 3600): Promise<string> {
   const jwk = JSON.parse(new TextDecoder().decode(base64UrlToBytes(env.STREAM_SIGNING_JWK!.replace(/=+$/, ''))));
   const key = await crypto.subtle.importKey('jwk', jwk, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['sign']);
   const now = Math.floor(Date.now() / 1000);
   const enc = new TextEncoder();
   const header = bytesToBase64Url(enc.encode(JSON.stringify({ alg: 'RS256', kid: env.STREAM_SIGNING_KEY_ID })));
-  const payload = bytesToBase64Url(enc.encode(JSON.stringify({ sub: uid, kid: env.STREAM_SIGNING_KEY_ID, exp: now + ttlSeconds, nbf: now - 60 })));
+  const accessRules = streamAccessRules(country);
+  const claims = { sub: uid, kid: env.STREAM_SIGNING_KEY_ID, exp: now + ttlSeconds, nbf: now - 60, ...(accessRules ? { accessRules } : {}) };
+  const payload = bytesToBase64Url(enc.encode(JSON.stringify(claims)));
   const sig = new Uint8Array(await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, enc.encode(`${header}.${payload}`)));
   return `${header}.${payload}.${bytesToBase64Url(sig)}`;
 }

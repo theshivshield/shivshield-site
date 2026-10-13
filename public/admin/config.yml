@@ -63,11 +63,15 @@ collections:
 
   # Module notes and labs live in one file per module: src/content/lessons/<course>/<NN>.md
   # Videos and downloads are uploaded in the Studio (shivshield.com/studio), not here.
+  # Images for paid notes and labs are saved next to the module file, not in public/images, so
+  # the site publishes them only under hard-to-guess /_astro/ addresses.
   - name: lessons
     label: Module learning notes
     label_singular: Learning notes
     folder: src/content/lessons
     path: '{{platform}}/{{slug}}'
+    media_folder: ''
+    public_folder: ''
     create: false
     delete: false
     summary: '{{platform}} module {{module}}: {{title}}'
@@ -86,6 +90,8 @@ collections:
     label_singular: Practice lab
     folder: src/content/labs
     path: '{{platform}}/{{slug}}'
+    media_folder: ''
+    public_folder: ''
     create: false
     delete: false
     summary: '{{platform}} module {{module}}: {{title}}'

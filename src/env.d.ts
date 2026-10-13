@@ -18,6 +18,8 @@ interface Env {
   RAZORPAY_WEBHOOK_SECRET?: string;
   STRIPE_SECRET_KEY?: string;
   STRIPE_WEBHOOK_SECRET?: string;
+  /** "true" only on a Preview environment with its own D1 database: allows test-mode payment keys. */
+  PAYMENTS_TEST_MODE?: string;
   STREAM_ACCOUNT_ID?: string;
   STREAM_API_TOKEN?: string;
   STREAM_CUSTOMER_CODE?: string; // the "customer-xxxx" subdomain code

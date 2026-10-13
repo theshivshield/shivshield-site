@@ -128,6 +128,7 @@ export function userAgent(request: Request): string {
 }
 
 // Rate limiting (fixed window, stored in D1) --------------------------------------------
+// Counters from past windows are deleted by lib/housekeeping.ts.
 
 export async function rateLimit(db: D1Database, key: string, limit: number, windowSeconds: number): Promise<boolean> {
   const now = Math.floor(Date.now() / 1000);
@@ -140,10 +141,16 @@ export async function rateLimit(db: D1Database, key: string, limit: number, wind
     )
     .bind(key, windowStart)
     .first<{ count: number }>();
-  if (Math.random() < 0.02) {
-    await db.prepare('DELETE FROM rate_limits WHERE window_start < ?1').bind(now - 86_400).run();
-  }
   return (row?.count ?? 0) <= limit;
+}
+
+/** Takes one back off a rateLimit() counter, for a request that turned out to be legitimate. */
+export async function rateLimitRefund(db: D1Database, key: string, windowSeconds: number): Promise<void> {
+  const now = Math.floor(Date.now() / 1000);
+  await db
+    .prepare('UPDATE rate_limits SET count = count - 1 WHERE key = ?1 AND window_start = ?2 AND count > 0')
+    .bind(key, now - (now % windowSeconds))
+    .run();
 }
 
 // Audit log -----------------------------------------------------------------------------

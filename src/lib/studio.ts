@@ -1,4 +1,5 @@
 import type { APIContext } from 'astro';
+import { isAdminEmail } from './auth';
 import { InputError } from './http';
 import { platforms } from '../data/content';
 
@@ -6,7 +7,8 @@ import { platforms } from '../data/content';
 export function requireAdmin(context: APIContext) {
   const user = context.locals.user;
   if (!user) throw new InputError('signin');
-  if (user.role !== 'admin') throw new InputError('forbidden');
+  // loadSession already applies the secret; checking it here too keeps every studio route safe on its own.
+  if (user.role !== 'admin' || !isAdminEmail(context.locals.runtime.env, user.email)) throw new InputError('forbidden');
   return user;
 }
 

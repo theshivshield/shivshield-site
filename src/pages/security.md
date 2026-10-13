@@ -8,7 +8,7 @@ We teach security, so we hold our own site to the same standard.
 
 ## How the site is protected
 
-- Pages are pre-built and served from Cloudflare's network, so there is no public database or admin login exposed on the main site.
+- Public pages are pre-built and served from Cloudflare's network. Admin and student sign-in uses a password plus a code sent by email, with bot checks and rate limits, and the database cannot be reached from the internet.
 - All traffic uses HTTPS with HSTS. Strict browser security headers, including a Content Security Policy, block injected scripts and framing.
 - Forms are protected against bots with Cloudflare Turnstile, validated on the server, rate-limited, and stored in an access-controlled database.
 - Payments are taken on Razorpay's and Stripe's own PCI DSS certified pages. Card details never reach our servers.

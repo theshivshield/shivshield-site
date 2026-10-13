@@ -1,0 +1,63 @@
+# Runs on every push to main and every pull request: unit tests, a full build (which also
+# validates all course content), then the end-to-end checks against a local Pages server.
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      # Actions are pinned to full commit hashes; Dependabot proposes updates.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.12'
+
+      - name: Install
+        run: npm ci
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      - name: Start a local server
+        run: |
+          cp .dev.vars.example .dev.vars
+          npx wrangler d1 execute shivshield-db --local --file=db/schema.sql
+          nohup npx wrangler pages dev dist --port 8788 --ip 127.0.0.1 > wrangler.log 2>&1 &
+          for i in $(seq 1 90); do
+            curl -sf -o /dev/null http://127.0.0.1:8788/ && exit 0
+            sleep 2
+          done
+          echo "Server did not start"; tail -50 wrangler.log; exit 1
+
+      - name: End-to-end checks
+        run: |
+          python -m pip install --quiet requests
+          python tests/e2e_local.py http://127.0.0.1:8788 wrangler.log
+
+      - name: Server log
+        if: failure()
+        run: tail -200 wrangler.log || true

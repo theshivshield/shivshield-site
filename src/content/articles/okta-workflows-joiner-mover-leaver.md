@@ -30,7 +30,7 @@ Use Workflows for the parts these features do not cover:
 - Delays and follow-ups, such as removing licences 30 days after a leaver's last day.
 - Data handover, such as transferring a leaver's files to their manager.
 
-A good rule: if an integration can provision it, let the integration do it. Two systems changing the same account is a reliable source of hard-to-trace bugs.
+If an integration can provision it, let the integration do it: two systems changing the same account cause hard-to-trace bugs.
 
 Workflows is licensed in plans, and the number of active flows you can run depends on yours: **Workflows Starter**, for example, includes five active flows ([Okta documentation](https://help.okta.com/wf/en-us/content/topics/workflows/flow-limits.htm)). Check your org's entitlement before designing a large JML programme.
 
@@ -60,7 +60,7 @@ One detail catches many people out: these event cards return only four fields ab
 
 ### Helper flows
 
-A **helper flow** is called by another flow, using **Call Flow** or **Call Flow Async**, or once per item in a list with the **For Each** or **Map** list functions. It sends values back with a **Return** card ([Okta documentation](https://help.okta.com/wf/en-us/content/topics/workflows/learn/about-helper-flows.htm)). Helper flows keep parent flows short and let several JML flows share the same "notify the service desk" or "log this event" logic.
+A **helper flow** is called by another flow, using **Call Flow** or **Call Flow Async**, or once per item in a list with the **For Each** or **Map** list functions. It sends values back with a **Return** card ([Okta documentation](https://help.okta.com/wf/en-us/content/topics/workflows/learn/about-helper-flows.htm)). Helper flows keep parent flows short and let several JML flows share logic such as "notify the service desk".
 
 ### Tables
 
@@ -74,7 +74,7 @@ Tables have limits (500,000 rows per table and 64 columns at the time of writing
 
 ### Templates
 
-Okta publishes templates for common JML jobs, including **Offboard Google Workspace users**, **Reassign files while deprovisioning with Google Drive**, **Suspend inactive users**, **Scheduled deactivation of suspended Okta users (after X days)** and **Manage Okta group membership based on profile attributes** ([Okta documentation](https://help.okta.com/wf/en-us/content/topics/workflows/templates/templates-list.htm)). Templates are a good starting point, but read every card before you switch one on.
+Okta publishes templates for common JML jobs, including **Offboard Google Workspace users**, **Reassign files while deprovisioning with Google Drive**, **Suspend inactive users**, **Scheduled deactivation of suspended Okta users (after X days)** and **Manage Okta group membership based on profile attributes** ([Okta documentation](https://help.okta.com/wf/en-us/content/topics/workflows/templates/templates-list.htm)). Read every card before you switch one on.
 
 ## Joiner and mover patterns
 

@@ -1,5 +1,5 @@
 ---
-title: "Running access certification campaigns in SailPoint Identity Security Cloud and IdentityIQ"
+title: "Running SailPoint access certification campaigns: a practical guide"
 description: "How to scope, staff and run SailPoint access certification campaigns, make revocations reach the source, produce audit evidence and cut reviewer fatigue."
 date: 2026-10-26
 platform: "sailpoint"

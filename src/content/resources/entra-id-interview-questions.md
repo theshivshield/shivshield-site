@@ -3,7 +3,7 @@ title: "Microsoft Entra ID interview questions: 34 questions with model answers"
 description: "Microsoft Entra ID (formerly Azure Active Directory) interview questions by topic: hybrid identity, MFA, Conditional Access, apps, PIM, ID Governance, monitoring and scenarios."
 kind: "interview-questions"
 platform: "entra"
-updated: 2026-10-12
+updated: 2026-10-26
 ---
 
 These questions come up in interviews for identity engineer, Microsoft 365 and Azure administrator, and IAM analyst roles that involve Microsoft Entra ID (formerly Azure Active Directory). They are grouped by topic, and each has a short model answer to check yourself against.
@@ -36,7 +36,7 @@ Members are normally the organisation's own staff, while guests are external use
 
 **6. What is the difference between Entra Connect Sync and Entra Cloud Sync?**
 
-Entra Connect Sync (formerly Azure AD Connect) is a Windows server application that synchronises AD to Entra ID, with a full sync engine that supports complex custom rules and a staging server for recovery. Entra Cloud Sync uses lightweight agents with the configuration held in the cloud, supports several agents for high availability, and suits scenarios such as multiple disconnected forests after an acquisition. Microsoft is steadily adding features to Cloud Sync and recommends it where it meets your requirements, so check the current feature comparison when you choose.
+Entra Connect Sync (formerly Azure AD Connect) is a Windows server application that synchronises AD to Entra ID, with a full sync engine that supports complex custom rules and a staging server for recovery. Entra Cloud Sync uses lightweight agents with the configuration held in the cloud, supports several agents for high availability, and suits scenarios such as multiple disconnected forests after an acquisition. Microsoft describes Cloud Sync as its strategic direction, develops new sync features primarily on it, and in 2026 began a phased transition of tenants from Connect Sync to Cloud Sync, notifying each organisation of its transition window. Check the current feature comparison when you plan, because tenants that rely on advanced Connect Sync features are moved later.
 
 **7. Compare password hash synchronisation, pass-through authentication and federation.**
 
@@ -44,7 +44,7 @@ With password hash synchronisation (PHS), a hash of the AD password hash is sync
 
 **8. What is the source anchor, and what are soft match and hard match?**
 
-The source anchor is an immutable value that links an AD object to its Entra ID object for life; by default it is stored in the `ms-DS-ConsistencyGuid` attribute. When an AD user is first synchronised and a cloud user already exists, a soft match links them by user principal name or primary SMTP address. A hard match links them by setting the cloud user's immutable ID to the source anchor value, which you use when soft matching is not possible.
+The source anchor is an immutable value that links an AD object to its Entra ID object for life; by default it is stored in the `ms-DS-ConsistencyGuid` attribute. When an AD user is first synchronised and a cloud user already exists, a soft match links them by user principal name or primary SMTP address. A hard match links them by setting the cloud user's immutable ID to the source anchor value, which you use when soft matching is not possible. Since 1 June 2026, Entra ID blocks hard matching onto an existing cloud-managed user that holds a Microsoft Entra role, so an attacker who controls on-premises AD cannot take over a privileged cloud account that way.
 
 **9. How do you trigger a sync and check sync health?**
 
@@ -56,13 +56,13 @@ Get-ADSyncScheduler
 Start-ADSyncSyncCycle -PolicyType Delta
 ```
 
-The default cycle runs every 30 minutes, so you rarely need to force one except when testing. Sync errors appear in the Entra admin centre and in Entra Connect Health, and the Synchronization Service Manager on the server shows the detail of each run.
+The default cycle runs every 30 minutes, so you rarely need to force one except when testing. Sync errors appear in the Microsoft Entra admin center and in Entra Connect Health, and the Synchronization Service Manager on the server shows the detail of each run.
 
 ## Authentication
 
 **10. What is the authentication methods policy?**
 
-It is the central place to enable sign-in and MFA methods and target them at groups. Methods include Microsoft Authenticator (with number matching), passkeys and FIDO2 security keys, certificate-based authentication, Temporary Access Pass, hardware and software OATH tokens, SMS, voice and email one-time passcodes. Since 30 September 2025, methods can no longer be managed in the legacy MFA and SSPR policies, so this policy is where you manage them today. Windows Hello for Business is configured separately, usually through Intune or Group Policy.
+It is the central place to enable sign-in and MFA methods and target them at groups. Methods include Microsoft Authenticator (with number matching), passkeys and FIDO2 security keys, certificate-based authentication, Temporary Access Pass, hardware and software OATH tokens, SMS, voice and email one-time passcodes. Since 30 September 2025, methods can no longer be managed in the legacy MFA and SSPR policies, so this policy is where you manage them today. Windows Hello for Business is configured separately, usually through Intune or Group Policy. Two changes are worth mentioning in an interview: passkeys became the default sign-in experience from 1 September 2026, and Microsoft-provided SMS and voice delivery retires from 1 February 2027 (1 July 2027 for Global Administrators and external users), with a telephony provider from Microsoft Security Store as the option for organisations that still need SMS or voice.
 
 **11. What is phishing-resistant MFA, and how do authentication strengths help?**
 
@@ -149,7 +149,7 @@ Connect-MgGraph -Scopes "User.Read.All"
 Get-MgUser -Filter "accountEnabled eq false" -All | Select-Object DisplayName, UserPrincipalName
 ```
 
-The MSOnline module has been retired and the AzureAD module is deprecated, so new scripts should use Microsoft Graph PowerShell (or the newer Microsoft Entra PowerShell module), and existing scripts should be migrated.
+The MSOnline module was retired in 2025 and the AzureAD module is deprecated and past the end of its support period, so new scripts should use Microsoft Graph PowerShell (or the newer Microsoft Entra PowerShell module), and existing scripts should be migrated.
 
 ## Troubleshooting
 
@@ -159,7 +159,7 @@ Find the failed sign-in in the sign-in logs and read the error, for example AADS
 
 **30. Entra Connect reports a duplicate attribute sync error. What do you do?**
 
-A duplicate attribute error means the object's user principal name or one of its proxy addresses is already used by another object in Entra ID. Find both objects through the sync errors in the Entra admin centre or Entra Connect Health, decide which one is correct, and fix the value in on-premises AD, then the next sync clears the error. Before a first sync, Microsoft's IdFix tool helps find duplicates and invalid values in advance.
+A duplicate attribute error means the object's user principal name or one of its proxy addresses is already used by another object in Entra ID. Find both objects through the sync errors in the Microsoft Entra admin center or Entra Connect Health, decide which one is correct, and fix the value in on-premises AD, then the next sync clears the error. Before a first sync, Microsoft's IdFix tool helps find duplicates and invalid values in advance.
 
 ## Scenario questions
 
@@ -182,6 +182,6 @@ I would sign in with one of the emergency access accounts, which should be exclu
 ## Next steps
 
 - Revise portal locations, roles and cmdlets with the [Entra ID cheat sheet](/resources/entra-id-cheat-sheet), and read [Azure AD is now Entra ID](/articles/azure-ad-is-now-entra-id) for the naming history.
-- Read [Phishing-resistant MFA explained](/articles/phishing-resistant-mfa-explained) and [Just-in-time privileged access](/articles/just-in-time-privileged-access) for the concepts behind Conditional Access and PIM.
+- Read [Phishing-resistant MFA explained](/articles/phishing-resistant-mfa-explained), [designing Conditional Access policies](/articles/entra-conditional-access-policy-design) and [Just-in-time privileged access](/articles/just-in-time-privileged-access) for the concepts behind Conditional Access and PIM.
 - If you are preparing for SC-300, see the [identity security certifications guide](/resources/identity-security-certifications-guide).
 - For a guided tenant, labs and mock interviews, see the [Microsoft Entra ID training](/microsoft-entra-id-training) or [book a demo](/book-demo).

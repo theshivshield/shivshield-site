@@ -5,7 +5,7 @@
   "name": "SailPoint",
   "short": "SailPoint",
   "category": "IGA",
-  "vendorNote": "SailPoint is one of the most widely used identity governance platforms in large enterprises. Many job listings still say IdentityNow, the old name for Identity Security Cloud, so the course uses both names.",
+  "vendorNote": "SailPoint is one of the most widely used identity governance platforms in large enterprises. Many job listings still say IdentityNow, the old name for Identity Security Cloud, so the course uses both names. In August 2026 SailPoint introduced SailPoint Human Fabric, which it describes as the evolution of Identity Security Cloud, so you may see that name in newer documentation.",
   "tagline": "SailPoint Identity Security Cloud and IdentityIQ Training",
   "audience": "For IAM engineers and developers moving into identity governance (IGA).",
   "intro": "Learn SailPoint Identity Security Cloud (formerly IdentityNow) and the essentials of IdentityIQ. You connect sources, build identity profiles and transforms, model roles and access, run certifications and automate joiner, mover and leaver processes.",

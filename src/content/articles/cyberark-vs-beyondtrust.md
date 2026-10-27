@@ -2,6 +2,7 @@
 title: "Idira (formerly CyberArk) vs BeyondTrust: how the two PAM platforms compare"
 description: "A practical comparison of Idira (formerly CyberArk) and BeyondTrust PAM for engineers: architecture, vaulting, sessions, endpoint privilege and careers."
 date: 2026-10-11
+updated: 2026-10-26
 platform: "general"
 author: "ShivShield"
 tags: ["pam", "idira", "cyberark", "beyondtrust", "comparison"]
@@ -39,7 +40,7 @@ A self-hosted Idira PAM deployment is a set of separate components, each with it
 
 There is also a SaaS edition, Privilege Cloud, where the vault and core services are run for you as a service. You still install connector components such as CPM and PSM inside your network, because something has to reach your targets.
 
-Around the core PAM product, the wider Idira platform includes Endpoint Privilege Manager for least privilege on workstations and servers, Secrets Management for application and machine credentials, and Vendor Privileged Access for third parties. After the Palo Alto Networks rename in May 2026, product names are moving to the Idira brand, so expect to see both old and new names for a while.
+Around the core PAM product, the wider Idira platform includes Endpoint Privilege Manager for least privilege on workstations and servers, Secrets Management (Secrets Manager and Secrets Hub in the documentation) for application and machine credentials, Vendor Privileged Access (documented as Remote Access) for third parties, and Secure Infrastructure Access and Secure Cloud Access for zero standing privilege access to infrastructure and cloud consoles. Palo Alto Networks introduced the Idira name in May 2026 and is changing the brand in phases, so expect to see both old and new names for a while.
 
 The vocabulary you need to learn: **safes** (containers for accounts with their own permissions), **platforms** (rules for how a type of account is managed), the **Master Policy** (global rules such as dual control and session recording), and **connection components** (how PSM opens a particular type of session).
 
@@ -47,12 +48,13 @@ The vocabulary you need to learn: **safes** (containers for accounts with their 
 
 BeyondTrust offers a family of products under its Pathfinder platform. The ones a PAM engineer meets most often are:
 
-- **Password Safe**: credential vaulting, password rotation and session management. Self-hosted deployments, often on a hardware or virtual appliance, are administered through the BeyondInsight console; Password Safe Cloud is delivered as a service.
+- **Password Safe**: credential vaulting, password rotation and session management. Self-hosted deployments run on BeyondTrust's U-Series Appliance (physical, or virtual on platforms such as Hyper-V, Nutanix, AWS and Azure) and are administered through the BeyondInsight console; BeyondTrust's supported platforms page states that software installs are not supported for Password Safe. Password Safe Cloud is delivered as a service.
 - **Privileged Remote Access (PRA)**: secure remote access for internal administrators and vendors, using BeyondTrust's Jump technology so that people reach systems without a VPN.
 - **Endpoint Privilege Management (EPM)**: removes local admin rights on Windows and Mac, with a separate edition for Unix and Linux, and elevates specific applications under policy.
 - **Remote Support**: remote help desk support, often found alongside PRA.
 - **Entitle**: just-in-time access to cloud and SaaS permissions, which BeyondTrust acquired in April 2024.
 - **Identity Security Insights**: identity threat detection and visibility across the estate.
+- **Workload Credentials**: cloud-native secrets management for workloads, announced in August 2026 as one of the first native Pathfinder capabilities ([BeyondTrust press release](https://www.beyondtrust.com/press/pathfinder-native-capabilities-every-identity)).
 
 The vocabulary here is different: **managed systems** and **managed accounts** (the targets and the accounts on them), **functional accounts** (the accounts Password Safe uses to change passwords), **Smart Rules** (dynamic groupings that apply policy and access automatically) and, in EPM for Windows and Mac, **Workstyles** and **application groups** that define who can elevate what.
 
@@ -65,9 +67,9 @@ The vocabulary here is different: **managed systems** and **managed accounts** (
 | Session management | PSM and PSMP | Password Safe sessions, plus PRA for remote access |
 | Endpoint least privilege | Endpoint Privilege Manager | Endpoint Privilege Management |
 | Third-party access | Vendor Privileged Access | Privileged Remote Access |
-| Application secrets | Secrets Management | Secrets features in Password Safe |
-| Just-in-time access | Zero standing privilege and JIT across the platform | Entitle, plus time-limited requests in Password Safe |
-| Deployment | Self-hosted or SaaS | Appliance, virtual appliance or cloud |
+| Application secrets | Secrets Manager and Secrets Hub | Secrets features in Password Safe, plus Workload Credentials |
+| Just-in-time access | Zero standing privilege and JIT, including Secure Infrastructure Access and Secure Cloud Access | Entitle, plus time-limited requests in Password Safe |
+| Deployment | Self-hosted or SaaS | U-Series Appliance (physical or virtual) or cloud |
 
 Treat this table as a map of concepts, not a feature checklist. Both vendors release features regularly, and a capability that was missing two years ago may be standard now. Always check current documentation before telling a customer or an interviewer that a platform cannot do something.
 
@@ -97,9 +99,9 @@ Both platforms can be extended. Idira engineers often write or adapt connection 
 
 ## Learning curve and certifications
 
-Idira has a well-known certification path. The CyberArk Defender and CyberArk Sentry certifications cover administration and implementation, and CyberArk Guardian is the senior designation. At the time of writing, the certification pages still use these CyberArk names, and they are the ones employers recognise. Check the vendor's certification pages for current exam names and details before you book, as they may change after the rename.
+Idira has a well-known certification path. The CyberArk Defender and CyberArk Sentry certifications cover administration and implementation, and CyberArk Guardian is the senior designation. At the time of writing, the certification pages still use these CyberArk names, they are the ones employers recognise, and the exams are taken in person at Pearson VUE test centres. Check the vendor's certification pages for current exam names and details before you book, as they may change as the rebrand continues.
 
-BeyondTrust offers product training and certifications through its own learning portal, organised by product (Password Safe, Privileged Remote Access, Endpoint Privilege Management and others). The catalogue changes, so check the current list rather than relying on an old forum post.
+BeyondTrust offers its Certified Administrator certifications through BeyondTrust University, one per product (Password Safe, Privileged Remote Access, Endpoint Privilege Management and others), each requiring the matching instructor-led course. The catalogue changes, so check the current list rather than relying on an old forum post. The [identity security certifications guide](/resources/identity-security-certifications-guide) has the details for both vendors.
 
 In terms of difficulty, many engineers find Idira's self-hosted architecture harder to learn at first because there are more components to install and understand. BeyondTrust's breadth of products is its own challenge: knowing Password Safe well does not make you a PRA or EPM expert.
 

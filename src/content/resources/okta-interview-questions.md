@@ -3,7 +3,7 @@ title: "Okta interview questions: 32 questions with model answers"
 description: "Okta interview questions by topic: Universal Directory, AD integration, SAML and OIDC SSO, MFA and policies, Lifecycle Management, Workflows, APIs and scenarios."
 kind: "interview-questions"
 platform: "okta"
-updated: 2026-10-12
+updated: 2026-10-26
 ---
 
 These questions come up in interviews for Okta administrator, IAM engineer and access management roles. They are grouped by topic, and each has a short model answer to check yourself against.
@@ -18,7 +18,7 @@ Authentication proves who someone is; authorisation decides what they are allowe
 
 **2. What is the difference between Okta Identity Engine and Okta Classic Engine?**
 
-Okta Identity Engine (OIE) is the current platform, and Classic Engine is the older one that Okta has been upgrading customers from. OIE replaces factors with authenticators, splits sign-on rules into a global session policy and per-app authentication policies, and adds features such as Okta FastPass and more flexible sign-in flows. When you read documentation or answers online, check which engine they describe, because the menus and policy names differ.
+Okta Identity Engine (OIE) is the current platform, and Classic Engine is the older one that Okta has been upgrading customers from. OIE replaces factors with authenticators, splits sign-on rules into a global session policy and per-app sign-in policies, and adds features such as Okta FastPass and more flexible sign-in flows. When you read documentation or answers online, check which engine they describe, because the menus and policy names differ. Okta has also announced that on 5 March 2027 it ends support for Self-Service Registration, Desktop SSO (IWA) and Device Trust on Classic Engine, so remaining Classic orgs need to upgrade, which Okta says has no additional licensing cost.
 
 **3. What is an Okta org, and why would you have a preview org?**
 
@@ -74,9 +74,9 @@ Web, single-page and mobile applications acting for a user should use the author
 
 Okta supports authenticators such as Okta Verify (push, one-time code and FastPass), security keys and biometrics through WebAuthn (FIDO2), smart cards, phone (SMS or voice) and email. The phishing-resistant ones are FIDO2 WebAuthn authenticators, smart cards and Okta FastPass, because they are tied to the real site or device and cannot be replayed through a fake login page. SMS, voice, email and one-time codes can all be phished, so they should not protect high-risk access.
 
-**15. What is the difference between the global session policy and an authentication policy?**
+**15. What is the difference between the global session policy and an app sign-in policy?**
 
-The global session policy controls the Okta session itself: who can sign in to Okta, which authenticators establish the session and how long it lasts. Authentication policies are attached to applications and decide what assurance a user needs to open that app, such as two factor types, a phishing-resistant authenticator or a managed device. In both, rules are evaluated in priority order and the first matching rule applies.
+The global session policy controls the Okta session itself: who can sign in to Okta, which authenticators establish the session and how long it lasts. App sign-in policies (previously called authentication policies, a name you will still see) are attached to applications and decide what assurance a user needs to open that app, such as two factor types, a phishing-resistant authenticator or a managed device. In both, rules are evaluated in priority order and the first matching rule applies.
 
 **16. What is Okta FastPass?**
 

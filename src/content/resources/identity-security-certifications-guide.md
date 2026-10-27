@@ -3,7 +3,7 @@ title: "Identity security certifications guide: Idira, BeyondTrust, SailPoint, O
 description: "The vendor certifications for Idira (formerly CyberArk), BeyondTrust, SailPoint, Okta and Microsoft SC-300: what each covers, who it suits and how to prepare without wasting money."
 kind: "guide"
 platform: "general"
-updated: 2026-10-12
+updated: 2026-10-26
 ---
 
 Certifications will not replace hands-on skill, but they help. They get your CV past keyword filters, they matter to implementation partners who must show certified staff to vendors, and preparing for one gives your study a clear structure.
@@ -22,7 +22,7 @@ This guide covers the vendor certifications for the five platforms we teach, plu
 
 ## Idira (formerly CyberArk)
 
-Palo Alto Networks renamed CyberArk as Idira in May 2026. At the time of writing, the certifications still carry the CyberArk name, and existing certifications remain the ones employers ask for. Watch the official certification page for any change in names or structure.
+Palo Alto Networks introduced Idira as the new name for the CyberArk platform in May 2026 and is changing the brand in phases. At the time of writing, the certifications still carry the CyberArk name, and existing certifications remain the ones employers ask for. Watch the official certification page for any change in names or structure.
 
 **The levels**
 
@@ -42,7 +42,7 @@ Palo Alto Networks renamed CyberArk as Idira in May 2026. At the time of writing
 | CyberArk Sentry Secrets Manager | SECRET-SEN |
 | CyberArk Guardian | GUARD |
 
-**Delivery:** the exams are delivered through Pearson VUE. The Pearson page states that from 1 November 2025 CyberArk exams are taken in person at a test centre, while older vendor pages still mention online proctoring. Check both before you book, and look up test centre availability near you early.
+**Delivery:** the exams are delivered through Pearson VUE. The Pearson page states that from 1 November 2025 CyberArk exams are administered only in person at a test centre and that online (OnVUE) proctoring has been discontinued, while the vendor's own certification page still mentions online proctoring. Treat the Pearson page as current, check both before you book, and look up test centre availability near you early.
 
 **Who each suits**
 
@@ -61,7 +61,7 @@ BeyondTrust offers one certification tier, **BeyondTrust Certified Administrator
 According to the BeyondTrust University certification page at the time of writing:
 
 - You need to complete the required instructor-led administration course, then pass the exam with 75% or more.
-- The exam is taken online through the BeyondTrust University portal: 40 questions drawn from rotating pools, open book, completed on your own.
+- The exam is taken online through the BeyondTrust University portal: 40 questions per attempt drawn from rotating pools, open notes, completed on your own without help.
 - You get two attempts. If you fail both, you need to buy the training again.
 - Certifications are valid for two years, and badges are issued through Credly.
 
@@ -71,24 +71,24 @@ According to the BeyondTrust University certification page at the time of writin
 
 ## SailPoint
 
-SailPoint restructured its programme in recent years, so CVs and job listings still mention older names such as IdentityNow Professional. The current programme page lists:
+SailPoint restructured its programme in recent years, so CVs and job listings still mention older names such as IdentityNow Professional. The certification names use "Identity Security" and have not changed with the August 2026 launch of SailPoint Human Fabric, which SailPoint describes as the evolution of Identity Security Cloud. The current programme page on Identity University lists:
 
 **Certifications**
 
-| Certification | Covers | Experience the programme page asks for |
-|---|---|---|
-| Identity Security Administrator | Day-to-day administration of SailPoint Identity Security Cloud (formerly IdentityNow) | At least six months of industry experience |
-| Identity Security Engineer | Implementing and extending Identity Security Cloud | One to three years |
-| IdentityIQ Associate | IdentityIQ foundations | None stated; training path recommended |
-| IdentityIQ Engineer | Installing, configuring and developing IdentityIQ | One to three years |
+| Certification | Covers | Recommended experience | Exam fee listed |
+|---|---|---|---|
+| Identity Security Administrator | Day-to-day administration of SailPoint Identity Security Cloud (formerly IdentityNow) | 6 months hands-on on the programme page; the prep guide suggests 1 to 3 years | USD 400 |
+| Identity Security Engineer | Implementing and extending Identity Security Cloud | 1 year on the programme page; the prep guide suggests 1 to 3 years | USD 400 |
+| IdentityIQ Associate | IdentityIQ foundations, for people new to the product | The prep guide makes completing the learning path a prerequisite | USD 300 |
+| IdentityIQ Engineer | Installing, configuring and developing IdentityIQ | 1 year on the programme page; the prep guide suggests 1 to 3 years of implementation experience | USD 400 |
 
-**Knowledge credentials:** Identity Security Leader, Identity Security Professional and Identity Security Expert, earned by completing training paths rather than a proctored exam.
+**Knowledge credentials:** Identity Security Leader is earned by following a free training path. Identity Security Professional and Identity Security Expert are unlocked by completing their training, which then gives access to an exam.
 
-**Recertification:** in February 2026 SailPoint launched a recertification programme that extends the Identity Security Administrator, Identity Security Engineer and IdentityIQ Engineer certifications for a further two years. Check Identity University for how renewal works.
+**Recertification:** in February 2026 SailPoint launched a recertification programme that extends the Identity Security Administrator, Identity Security Engineer and IdentityIQ Engineer certifications for a further two years. The programme page says you can renew by taking part in training courses, projects, events and similar activities. Check Identity University for the current rules.
 
-**Eligibility:** the programme page lists most certifications as available to current SailPoint customers and partners, with the Leader credential also open to prospects. If you are not at a customer or partner, check eligibility before you plan around a certification.
+**Access:** SailPoint's training and prep guides are written mainly for customer and partner staff. If you are not at a SailPoint customer or partner, check how you can reach Identity University and the exams before you plan around a certification.
 
-**Exam format:** the exam prep guides describe online, proctored exams using discrete option multiple choice (DOMC), where options are shown one at a time and the exam can end early once the result is clear. At the time of writing, the Identity Security Administrator guide gives up to 74 questions in up to 120 minutes, and the IdentityIQ Engineer guide up to 66 questions in up to 90 minutes, each with one automatic retake. Read the current prep guide for your exam, as these details change.
+**Exam format:** the exam prep guides describe online, proctored exams using discrete option multiple choice (DOMC), where options are shown one at a time, answers cannot be changed, and the exam can end early once the result is clear. At the time of writing, the guides give up to 74 questions in up to 120 minutes for Identity Security Administrator, up to 73 questions in 120 minutes for Identity Security Engineer, up to 43 questions in 90 minutes for IdentityIQ Associate and up to 66 questions in 90 minutes for IdentityIQ Engineer, each with one automatic retake. Read the current prep guide for your exam, as these details change.
 
 **How to prepare:** follow the matching Identity University training path, then practise on a real tenant or IdentityIQ installation: sources, identity profiles, transforms, roles, access requests and certifications. The [SailPoint cheat sheet](/resources/sailpoint-cheat-sheet) covers the transforms and rule types that engineers are expected to know.
 
@@ -107,7 +107,7 @@ Okta's certification page lists these at the time of writing:
 | Okta Certified Access Gateway (specialty) | Implementing Okta Access Gateway | None |
 | Auth0 Certified Developer | Implementing Auth0 for business and consumer apps | None |
 
-Exams are taken online through ProctorU, using its secure browser, and you need a webcam, microphone and speakers, and a wired internet connection. Okta's page gives a first-attempt fee of USD 250 for most exams and USD 100 for a retake, with the Technical Architect board defence priced separately. Certifications are valid for two years, and keeping one current means passing a maintenance exam, which has its own fee. Check the page for current prices and recertification rules before you book.
+Okta's study guides describe the current Professional and Administrator exams as performance exams, which combine multiple-choice questions with hands-on configuration tasks. For example, the Administrator Performance Exam (OKADM1) has 15 multiple-choice questions and four performance-based, hands-on use cases in 2 hours 45 minutes, and needs an active Professional certification. Read the study guide for your exam before you book. Exams are taken online through ProctorU, using its Guardian Browser, and you need a webcam, microphone and speakers, and a wired internet connection. Okta's page gives a first-attempt fee of USD 250 for most exams and USD 100 for a retake, with the Technical Architect board defence priced separately. Certifications are valid for two years, and keeping one current means passing a maintenance exam, which has its own fee. Check the page for current prices and recertification rules before you book.
 
 **Who each suits:** start with Professional if you are new to Okta, then Administrator once you run an org day to day. Consultant suits implementation partners. Developer suits application developers, and Workflows is a useful specialty for anyone automating lifecycle tasks.
 
@@ -115,14 +115,14 @@ Exams are taken online through ProctorU, using its secure browser, and you need 
 
 ## Microsoft SC-300
 
-**Exam SC-300** leads to **Microsoft Certified: Identity and Access Administrator Associate**. It covers Microsoft Entra ID (formerly Azure Active Directory): users and groups, hybrid identity, authentication and Conditional Access, application access, and identity governance including PIM, entitlement management and access reviews.
+**Exam SC-300** leads to **Microsoft Certified: Identity and Access Administrator Associate**. It covers Microsoft Entra ID (formerly Azure Active Directory) in four skill areas: implement and manage user identities (20 to 25%), implement authentication and access management (25 to 30%, including Conditional Access and Global Secure Access), plan and implement workload identities (20 to 25%), and plan and automate identity governance (20 to 25%, including PIM, entitlement management and access reviews).
 
 What the official page confirms at the time of writing:
 
 - **Price** depends on the country where you take the exam.
 - **Renewal** is every 12 months, free, by passing an online assessment on Microsoft Learn.
-- **An update:** the English version of the certification is being updated on 28 October 2026. Read the current study guide linked from the certification page, which lists the skills measured and what changed.
-- Microsoft exams are scored on a scale where 700 is the pass mark.
+- **An update:** Microsoft announced that the English version of the certification would be updated on 28 October 2026. The study guide's change log rates the changes as minor (user authentication, Global Secure Access and privileged access). Read the current study guide linked from the certification page before you study.
+- **Duration and pass mark:** the page gives 100 minutes for the exam, and the study guide states that a score of 700 or greater is required to pass.
 
 **Who it suits:** Microsoft 365 and Azure administrators moving into identity, access management engineers and anyone in a Microsoft-heavy organisation. It is the Microsoft certification aimed specifically at identity and access roles.
 

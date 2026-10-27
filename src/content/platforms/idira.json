@@ -5,7 +5,7 @@
   "name": "Idira (formerly CyberArk)",
   "short": "Idira (CyberArk)",
   "category": "PAM",
-  "vendorNote": "Palo Alto Networks renamed CyberArk as Idira in May 2026. The products and skills are the same, so job listings still ask for \"CyberArk\".",
+  "vendorNote": "Palo Alto Networks acquired CyberArk in February 2026 and introduced the Idira name in May 2026. The products and skills are the same, so job listings still ask for \"CyberArk\".",
   "tagline": "Idira (formerly CyberArk) PAM Training",
   "audience": "For system administrators and security engineers moving into privileged access management.",
   "intro": "Install, configure and run Idira Privileged Access Manager the way real teams do. You build a full lab: Vault, PVWA, CPM and PSM, then onboard accounts, rotate passwords, record sessions and troubleshoot the errors you will meet at work.",
@@ -173,7 +173,7 @@
   "faqs": [
     {
       "q": "Is Idira the same as CyberArk?",
-      "a": "Yes. Palo Alto Networks completed its acquisition of CyberArk in February 2026 and renamed the platform Idira in May 2026. The products you will use are the same, and many job listings still say CyberArk, so this course uses both names. The vendor exams still carry the CyberArk name at the time of writing."
+      "a": "Yes. Palo Alto Networks completed its acquisition of CyberArk in February 2026 and introduced the Idira name in May 2026, with the brand changing over in phases. The products you will use are the same, and many job listings still say CyberArk, so this course uses both names. The vendor exams still carry the CyberArk name at the time of writing."
     },
     {
       "q": "Can I attend a class before paying?",

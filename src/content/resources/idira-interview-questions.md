@@ -3,12 +3,12 @@ title: "Idira (formerly CyberArk) interview questions: 33 PAM questions with mod
 description: "Idira (formerly CyberArk) PAM interview questions by topic: architecture, Vault keys, safes, CPM, PSM, PTA, Privilege Cloud, troubleshooting and scenarios."
 kind: "interview-questions"
 platform: "idira"
-updated: 2026-10-12
+updated: 2026-10-26
 ---
 
 These questions come up again and again in interviews for PAM engineer, Idira (formerly CyberArk) administrator and privileged access analyst roles. They are grouped by topic, and each has a short model answer you can check yourself against.
 
-Palo Alto Networks renamed CyberArk as Idira in May 2026, so expect interviewers to use both names. The components, the logs and the questions are the same.
+Palo Alto Networks completed its acquisition of CyberArk in February 2026 and introduced Idira as the platform's new name in May 2026, so expect interviewers to use both names. The components, the logs and the questions are the same.
 
 **How to use this page:** read a question, answer it out loud, then compare your answer with the model one. The model answer gives you the core facts. In a real interview, add one example from your own lab or project, because that is what separates a memorised answer from real experience.
 
@@ -28,7 +28,7 @@ For the Vault, the usual options are a Vault cluster for local high availability
 
 **4. How do applications get credentials without hard-coding them?**
 
-Through Idira's secrets management products. The Credential Provider is an agent on the application server that fetches credentials from the Vault and caches them locally, while the Central Credential Provider (CCP) offers the same through a web service, so nothing is installed on the application server. The Credential Providers identify the calling application by attributes such as its path, hash, operating system user or address. Conjur covers secrets for DevOps and cloud-native workloads such as pipelines, containers and Kubernetes.
+Through Idira's secrets management products. The Credential Provider is an agent on the application server that fetches credentials from the Vault and caches them locally, while the Central Credential Provider (CCP) offers the same through a web service, so nothing is installed on the application server. The Credential Providers identify the calling application by attributes such as its path, hash, operating system user or address. Secrets Manager (built on Conjur, and available self-hosted or as SaaS) covers secrets for DevOps and cloud-native workloads such as pipelines, containers and Kubernetes.
 
 ## Vault and keys
 
@@ -164,5 +164,5 @@ I would treat it as a possible incident, not noise. First I would check which ma
 
 - Practise in a lab: install a Vault, PVWA, CPM and PSM, then break them on purpose and fix them. The [home lab guide](/resources/home-lab-guide) shows how to start.
 - Revise component names, logs and ports with the [Idira cheat sheet](/resources/idira-cheat-sheet).
-- Read [CyberArk is now Idira](/articles/cyberark-is-now-idira) so you can talk confidently about the rename, and [CyberArk vs BeyondTrust](/articles/cyberark-vs-beyondtrust) for the comparison questions interviewers like.
+- Read [CyberArk is now Idira](/articles/cyberark-is-now-idira) so you can talk confidently about the rename, [how Idira CPM rotates privileged passwords](/articles/idira-cpm-password-rotation-explained) for more depth on questions 15 to 18, and [Idira vs BeyondTrust](/articles/cyberark-vs-beyondtrust) for the comparison questions interviewers like.
 - If you want a full lab and a mock interview with a trainer, see the [Idira (formerly CyberArk) training](/idira-cyberark-training) or [book a demo](/book-demo).

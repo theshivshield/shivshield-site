@@ -3,7 +3,7 @@ title: "BeyondTrust interview questions: 31 PAM questions with model answers"
 description: "BeyondTrust interview questions by topic: BeyondInsight, Smart Rules, Password Safe, Endpoint Privilege Management, Privileged Remote Access and real scenarios."
 kind: "interview-questions"
 platform: "beyondtrust"
-updated: 2026-10-12
+updated: 2026-10-26
 ---
 
 These questions come up in interviews for BeyondTrust administrator, PAM engineer and endpoint privilege roles. They are grouped by product area, and each has a short model answer you can check yourself against.
@@ -14,7 +14,7 @@ These questions come up in interviews for BeyondTrust administrator, PAM enginee
 
 **1. What are the main BeyondTrust products, and what does each do?**
 
-Password Safe vaults and rotates privileged credentials and manages privileged sessions. Endpoint Privilege Management for Windows and Mac removes local administrator rights and elevates approved applications, while Endpoint Privilege Management for Unix and Linux controls root access on servers. Privileged Remote Access (PRA) gives internal staff and vendors controlled remote access without a VPN. BeyondInsight is the central console that Password Safe and several other products are managed from.
+Password Safe vaults and rotates privileged credentials and manages privileged sessions. Endpoint Privilege Management for Windows and Mac removes local administrator rights and elevates approved applications, while Endpoint Privilege Management for Unix and Linux controls root access on servers. Privileged Remote Access (PRA) gives internal staff and vendors controlled remote access without a VPN. BeyondInsight is the central console that Password Safe and several other products are managed from. Around these, BeyondTrust offers Entitle for just-in-time access to cloud and SaaS permissions and Identity Security Insights for identity threat detection, all presented as part of its Pathfinder platform.
 
 **2. What is BeyondInsight?**
 
@@ -22,7 +22,7 @@ BeyondInsight is the management platform behind Password Safe. It holds the asse
 
 **3. What deployment options are there for Password Safe?**
 
-Password Safe can be deployed on-premises, either as software or on a U-Series Appliance (physical or virtual), or used as a cloud service (Password Safe Cloud). With the cloud service, you install Resource Brokers in your own network so the service can reach assets for discovery, password changes and sessions. The choice usually comes down to whether the organisation wants to run the infrastructure itself or hand that work to the vendor.
+Password Safe can be deployed on-premises on a U-Series Appliance, either physical or virtual (for example on Hyper-V, Nutanix, AWS or Azure), or used as a cloud service (Password Safe Cloud). BeyondTrust does not support installing Password Safe as software on your own Windows server. With the cloud service, you install Resource Brokers in your own network so the service can reach assets for discovery, password changes and sessions. The choice usually comes down to whether the organisation wants to run the infrastructure itself or hand that work to the vendor.
 
 **4. How would you compare BeyondTrust with Idira (formerly CyberArk)?**
 

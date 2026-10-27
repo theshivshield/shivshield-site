@@ -99,7 +99,7 @@ Cross-check the results in Privileged Identity Management in the Microsoft Entra
 
 In Idira's vault-based PAM, JIT is built from Master Policy and platform settings: **dual control** (approval before use), **exclusive access** (only one user at a time, with check-out and check-in), and **one-time passwords** (rotation after each use). Combined with Privileged Session Manager, users work through recorded sessions without ever seeing the credential. Idira PAM can also grant just-in-time access to some targets without a shared vaulted account, for example through short-lived SSH certificates on Linux; check the current documentation for which target types your edition supports.
 
-The wider Idira platform puts **zero standing privileges and just-in-time elevation** at the centre of its design for cloud, infrastructure and web applications, with privileges created at the moment of use rather than kept permanently. Endpoint Privilege Manager applies the same idea on workstations and servers by removing local admin rights, elevating specific applications under policy and, on request, granting temporary elevation for a fixed period.
+The wider Idira platform puts **zero standing privileges and just-in-time elevation** at the centre of its design for cloud, infrastructure and web applications, with privileges created at the moment of use rather than kept permanently. In the Idira documentation, Secure Infrastructure Access and Secure Cloud Access are the services that apply this to servers and to cloud consoles. Endpoint Privilege Manager applies the same idea on workstations and servers by removing local admin rights, elevating specific applications under policy and, on request, granting temporary elevation for a fixed period.
 
 ### BeyondTrust
 

@@ -1,5 +1,5 @@
 ---
-title: "How Idira CPM rotates privileged passwords: verify, change and reconcile explained"
+title: "How Idira CPM rotates passwords: verify, change and reconcile"
 description: "How the Idira (formerly CyberArk) Central Policy Manager manages privileged passwords: platforms, the Master Policy, logon and reconcile accounts, common failures and what to monitor."
 date: 2026-10-26
 platform: "idira"
@@ -33,13 +33,11 @@ Parameters you will meet early:
 | Parameter | What it controls |
 | --- | --- |
 | `AllowedSafes` | Which safes the platform applies to. The default, `.*`, means all safes |
-| `ExecutionDays`, `FromHour`, `ToHour` | When the CPM may change passwords. Verification and reconciliation have their own `VF` and `RC` equivalents |
+| `ExecutionDays`, `FromHour`, `ToHour` | When the CPM may change passwords. Verify and reconcile have `VF` and `RC` equivalents, so a task that seems ignored may be waiting for its window |
 | `VFPerformPeriodicVerification`, `VFVerificationPeriod` | Whether and how often the CPM verifies passwords |
 | `RCAutomaticReconcileWhenUnsynched` | Whether the CPM reconciles automatically when it finds a password out of sync |
 | `MinValidityPeriod` | Minutes to wait after a password was last retrieved before replacing it. The default is 60 |
 | `MaximumRetries`, `MinDelayBetweenRetries` | How many times, and how often, the CPM retries a failed change |
-
-A task that seems to be ignored is often just waiting for its time window.
 
 ## The Master Policy and exceptions
 
@@ -49,7 +47,7 @@ When a group of accounts needs different rules, create an **exception** for thei
 
 ## Verify, change and reconcile
 
-These three operations are the heart of the CPM, and interviewers ask about them constantly.
+Interviewers ask about these three operations constantly.
 
 | Operation | What the CPM does | Whose credentials it uses |
 | --- | --- | --- |
@@ -77,7 +75,7 @@ You can link a reconcile account at platform level, so every account on that pla
 
 When a change fails, the CPM retries according to `MaximumRetries` and `MinDelayBetweenRetries`. Once it reaches the maximum, or hits an error the platform lists as unrecoverable, it **disables automatic management** for that account, logging messages such as `CACPM261E`. The account then stops rotating until someone acts.
 
-Work in this order: read the reason on the account's CPM status (**More details**), fix the cause on the target or platform, then **Resume** automatic management from the account page or the **Accounts disabled by CPM** view. The documentation is explicit that you should fix the problem first, otherwise the account simply fails again.
+Work in this order: read the reason on the account's CPM status (**More details**), fix the cause on the target or platform, then **Resume** automatic management from the account page or the **Accounts disabled by CPM** view. Resuming without a fix just fails again.
 
 ### Reconcile account missing or lacking permissions
 
@@ -101,10 +99,10 @@ The CPM must reach each target on the ports its plug-in uses, such as SMB and RP
 
 ## What to monitor
 
-A healthy CPM is quiet. These checks keep it that way:
+A healthy CPM is quiet. Check these regularly:
 
 - **Component status.** The **System Health** page in PVWA shows how many CPM users are connected to or disconnected from the Vault.
-- **Disabled and failed accounts.** Review accounts disabled by the CPM, and accounts disabled by users, checking that each reason still applies. A manual disable "while the server is rebuilt" is easily forgotten for a year.
+- **Disabled and failed accounts.** Review accounts disabled by the CPM, and accounts disabled by users, checking that each reason still applies.
 - **Compliance.** The **Privileged Accounts Compliance Status** report shows Master Policy compliance and password management status.
 - **Logs.** `pm.log` and `pm_error.log` in the CPM's `Logs` folder, and plug-in output in `Logs\ThirdParty`.
 - **Reconcile trends.** Frequent reconciliations on the same accounts mean someone is changing passwords outside the Vault. Find out who and why.

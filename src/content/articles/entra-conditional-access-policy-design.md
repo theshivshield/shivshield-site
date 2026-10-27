@@ -1,5 +1,5 @@
 ---
-title: "Designing Conditional Access policies in Microsoft Entra ID: a practical baseline"
+title: "Designing Conditional Access policies in Microsoft Entra ID"
 description: "How Conditional Access evaluates sign-ins, a sensible baseline policy set, report-only testing, break-glass exclusions, naming, licensing and the mistakes that lock admins out."
 date: 2026-10-26
 platform: "entra"
@@ -19,7 +19,7 @@ Microsoft describes Conditional Access as bringing **signals** together to make 
 A policy has two halves:
 
 - **Assignments** (the "if"): which users, groups, directory roles, agents or workload identities it covers; which **target resources** it protects (resources, user actions such as registering security information, or authentication contexts); the **network** (named locations, countries, trusted IP ranges); and **conditions** such as sign-in risk, user risk, device platforms, client apps, filter for devices and authentication flows.
-- **Access controls** (the "then"): either **Block access**, or **Grant access** with requirements such as MFA, an authentication strength, a compliant device, a Microsoft Entra hybrid joined device, an app protection policy, a password change or terms of use. You choose **Require all the selected controls** or **Require one of the selected controls**. **Session controls** such as sign-in frequency and persistent browser session shape the session after access is granted.
+- **Access controls** (the "then"): **Block access**, or **Grant access** with requirements such as MFA, an authentication strength, a compliant device, a Microsoft Entra hybrid joined device or an app protection policy, combined with **Require all the selected controls** or **Require one of the selected controls**. **Session controls** such as sign-in frequency shape the session afterwards.
 
 Three evaluation rules explain most surprises:
 
@@ -37,11 +37,11 @@ Some conditions need more:
 - **Require device to be marked as compliant** depends on Microsoft Intune compliance policies and Intune licensing.
 - **Policies for service principals** (workload identities) need Microsoft Entra Workload ID licensing.
 
-If your Conditional Access licences lapse, existing policies are not switched off or deleted, but you can no longer edit them ([Microsoft Learn](https://learn.microsoft.com/entra/identity/conditional-access/overview)). Check the licensing pages for your own agreement, because bundles change.
+If the licences lapse, existing policies stay in place but can no longer be edited ([Microsoft Learn](https://learn.microsoft.com/entra/identity/conditional-access/overview)). Bundles change, so check your own agreement.
 
 ## Security defaults and Microsoft-managed policies
 
-**Security defaults** are a free, on-or-off baseline: they require everyone to register for MFA, require MFA for administrators and for users when necessary, block legacy authentication and device code flow, and protect privileged activities such as access to the Azure portal. Microsoft's guidance is that organisations with P1 or P2 licences are probably better served by Conditional Access, and that you must **disable security defaults** when Conditional Access policies replace them ([Microsoft Learn](https://learn.microsoft.com/entra/fundamentals/security-defaults)). Plan that cutover so there is no window with neither in force.
+**Security defaults** are a free, on-or-off baseline: MFA registration for everyone, MFA for administrators and for users when necessary, and blocks on legacy authentication and device code flow. Microsoft says organisations with P1 or P2 are probably better served by Conditional Access, and that you must **disable security defaults** when Conditional Access policies replace them ([Microsoft Learn](https://learn.microsoft.com/entra/fundamentals/security-defaults)). Plan that cutover so there is no window with neither in force.
 
 **Microsoft-managed policies** are Conditional Access policies that Microsoft creates in eligible tenants, such as MFA for admins accessing Microsoft admin portals, MFA for all users and blocking legacy authentication. They show **Microsoft** in the **Created by** column of **Entra ID > Conditional Access > Policies**. They start in report-only, and if you leave them there, Microsoft turns them on no less than 30 days after they are introduced, with about two weeks' notice. You can exclude users and change their state, but not rename or delete them; duplicate one if you need bigger changes ([Microsoft Learn](https://learn.microsoft.com/entra/identity/conditional-access/managed-policies)). Treat them as part of your design and exclude your emergency access accounts from them too.
 
@@ -49,11 +49,11 @@ One more thing sits outside Conditional Access entirely: Microsoft's **mandatory
 
 ## Start with emergency access accounts
 
-Before you enforce a single policy, create your **emergency access (break-glass) accounts**. Microsoft's current guidance ([Microsoft Learn](https://learn.microsoft.com/entra/identity/role-based-access-control/security-emergency-access)) is to:
+Before you enforce anything, create your **emergency access (break-glass) accounts**. Microsoft's guidance ([Microsoft Learn](https://learn.microsoft.com/entra/identity/role-based-access-control/security-emergency-access)) is to:
 
 - Keep **at least two**, cloud-only, on the `*.onmicrosoft.com` domain, not federated or synchronised from on-premises.
 - Give them **Global Administrator** as a permanent active assignment, not an eligible one in PIM.
-- Protect them with **phishing-resistant methods**, with passkeys (FIDO2) recommended and certificate-based authentication as an option, using different methods from your everyday admin accounts. These methods also satisfy mandatory MFA.
+- Protect them with **phishing-resistant methods** (passkeys (FIDO2) recommended, or certificate-based authentication), different from those your everyday admin accounts use. These also satisfy mandatory MFA.
 - Put them in a dedicated group (for example `EmergencyAccess`) and **exclude that group from every policy that blocks or restricts sign-in**. Report-only policies do not need the exclusion.
 - **Alert on every sign-in**, for example with an Azure Monitor or Microsoft Sentinel rule on the sign-in logs, and **test them at least every 90 days**.
 
@@ -72,12 +72,12 @@ Most tenants should start with the policies below. All of them can target **All 
 
 A few notes on these:
 
-- **Legacy authentication** cannot do MFA, so it is also blocked by any MFA policy. A dedicated block policy makes the intent explicit. Before enforcing it, filter the sign-in logs by **Client app**, including non-interactive sign-ins, to find who still uses it ([Microsoft Learn](https://learn.microsoft.com/entra/identity/conditional-access/policy-block-legacy-authentication)).
+- **Legacy authentication** cannot do MFA, so MFA policies already block it; a dedicated policy makes the intent explicit. Before enforcing it, filter the sign-in logs by **Client app**, including non-interactive sign-ins, to find who still uses it ([Microsoft Learn](https://learn.microsoft.com/entra/identity/conditional-access/policy-block-legacy-authentication)).
 - **Admin MFA** should use an authentication strength, not plain MFA. Microsoft's template lists the roles it recommends at minimum ([Microsoft Learn](https://learn.microsoft.com/entra/identity/conditional-access/policy-admin-phish-resistant-mfa)). Make sure admins have registered a phishing-resistant method first, or the policy will lock them out. The methods themselves are covered in [Phishing-resistant MFA explained](/articles/phishing-resistant-mfa-explained).
 - **Role targeting has limits.** Conditional Access supports built-in directory roles only, not custom roles or roles scoped to an administrative unit, and Microsoft describes it in terms of users actively assigned a role. If you use Privileged Identity Management, also require strong authentication when roles are activated.
 - **MFA for all users**: if you use external authentication methods, use the **Require multifactor authentication** grant instead, because those methods do not currently work with authentication strengths.
 - **Security info registration**: new users without any method can register using a **Temporary Access Pass**, which satisfies MFA. Temporary Access Pass does not work for guests, so give them their own policy.
-- **Device compliance** does not stop users enrolling a new device in Intune, so you will not trap people in a loop. Pilot it with a small group first.
+- **Device compliance** does not stop users enrolling a new device in Intune, so people are not trapped in a loop. Pilot it first.
 - **Risk policies**: Microsoft recommends keeping sign-in risk and user risk in separate policies. With **Require risk remediation**, a user with a password completes a secure password change after MFA, and a passwordless user has their sessions revoked and signs in again ([Microsoft Learn](https://learn.microsoft.com/entra/id-protection/howto-identity-protection-configure-risk-policies)).
 
 Microsoft's own deployment plan adds further policies once these are stable, such as restricting device code flow and authentication transfer, guest access with strong authentication, and policies for privileged access workstations.
@@ -92,7 +92,7 @@ Create every new policy with **Enable policy** set to **Report-only**. Report-on
 
 **What If** (in **Entra ID > Conditional Access > Policies > What If**) simulates a sign-in for a user, agent identity or single-tenant service principal and lists which policies would apply and, for those that would not, the first condition that did not match. You must supply the identity, target resource, device platform and client app; other conditions are optional. It evaluates policies that are on or in report-only ([Microsoft Learn](https://learn.microsoft.com/entra/identity/conditional-access/what-if-tool)).
 
-Know its limits. It does not account for service dependencies (for example, a Teams sign-in also depends on Exchange Online), and app groups such as **Office 365** do not match, so give it the App ID. Use it to explain a result, then confirm with a real test user who is not an administrator.
+It does not account for service dependencies (a Teams sign-in also depends on Exchange Online), and app groups such as **Office 365** do not match, so give it the App ID. Use it to explain a result, then confirm with a real, non-admin test user.
 
 ## Naming and housekeeping
 

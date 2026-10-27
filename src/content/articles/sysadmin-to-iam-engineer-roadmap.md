@@ -76,9 +76,9 @@ Goal: do the tasks a junior IAM engineer does in their first months.
 
 In your lab:
 
-1. Synchronise users from Active Directory to Microsoft Entra ID with Microsoft Entra Connect Sync or Cloud Sync.
+1. Synchronise users from Active Directory to Microsoft Entra ID with Microsoft Entra Cloud Sync (the path Microsoft now recommends for most organisations) or Connect Sync.
 2. Configure one SAML application and one OIDC application for SSO, in Entra ID, Okta or both.
-3. Enable MFA, ideally with passkeys, and write a simple Conditional Access or Okta authentication policy.
+3. Enable MFA, ideally with passkeys, and write a simple Conditional Access policy or Okta app sign-in policy.
 4. Break things on purpose: change a redirect URI, expire a certificate, and practise reading the sign-in logs to find the cause.
 5. Automate one repetitive task with Microsoft Graph PowerShell, for example a report of disabled accounts:
 

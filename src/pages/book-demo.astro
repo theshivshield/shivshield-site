@@ -17,13 +17,14 @@ import { site, whatsappLink } from '../data/content';
         <LeadForm kind="demo" submitLabel="Book my demo" />
       </div>
       <aside class="card">
-        <h3>What happens next</h3>
+        <h2 class="aside-title">What happens next</h2>
         <ol>
           <li>We reply within one working day with demo times.</li>
           <li>You join on Zoom from your laptop or phone.</li>
           <li>If the course fits, you enrol. If not, no follow-up spam.</li>
         </ol>
         {site.whatsapp && <a class="btn btn-secondary btn-block" href={whatsappLink('Hi ShivShield, I would like to book a free demo class.')} target="_blank" rel="noopener">Or message us on WhatsApp</a>}
+        <p class="muted small">Joining a waitlist? Send this form with the course selected and we will tell you as soon as the trainer and batch date are confirmed.</p>
         <p class="muted small">Prefer email? Write to <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
       </aside>
     </div>
@@ -31,6 +32,7 @@ import { site, whatsappLink } from '../data/content';
 </Base>
 <style>
   .layout { display: grid; grid-template-columns: 1fr 340px; gap: 40px; align-items: start; }
+  .aside-title { font-size: 1.2rem; }
   aside ol { padding-left: 1.2em; }
   aside li { margin-bottom: 8px; }
   @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }

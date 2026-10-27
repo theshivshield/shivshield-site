@@ -19,6 +19,7 @@ const interviewFor = (id: string) => interviewSlugs.find((r) => r.data.platform 
 
   <section class="section">
     <div class="container">
+      <h2 class="sr-only">All courses</h2>
       <div class="grid grid-3">{platforms.map((p) => <PlatformCard platform={p} />)}</div>
     </div>
   </section>
@@ -52,19 +53,22 @@ const interviewFor = (id: string) => interviewSlugs.find((r) => r.data.platform 
       <div class="section-head">
         <span class="eyebrow">Career tracks</span>
         <h2>Learn two platforms, save 20% on the second</h2>
-        <p>Most identity engineers work across two products. Finish one live course and take the second at 20% off.</p>
+        <p>Many identity engineers work across more than one product. Finish one live course and take the second at 20% off.</p>
       </div>
       <div class="grid grid-3">
         {tracks.map((t) => {
           const ps = t.platforms.map(platformById);
           const full = ps.reduce((s, p) => s + p.live.priceInr, 0);
           const second = ps[1].live.priceInr;
+          const fullUsd = ps.reduce((s, p) => s + p.live.priceUsd, 0);
+          const secondUsd = ps[1].live.priceUsd;
           return (
             <div class="card">
               <h3>{t.title}</h3>
               <p class="muted small">{t.summary}</p>
               <ul class="check-list small">{ps.map((p) => <li><a href={`/${p.slug}`}>{p.name}</a></li>)}</ul>
               <p class="price">{inr(Math.round(full - second * 0.2))} <small>instead of {inr(full)}</small></p>
+              <p class="muted small">{usd(Math.round(fullUsd - secondUsd * 0.2))} instead of {usd(fullUsd)}</p>
             </div>
           );
         })}

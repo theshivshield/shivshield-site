@@ -3,10 +3,10 @@ title: "BeyondTrust cheat sheet: Password Safe, EPM, PRA and BeyondInsight essen
 description: "Quick reference for BeyondTrust: BeyondInsight assets and Smart Rules, Password Safe accounts, sessions and API, Endpoint Privilege Management policy, PRA Jump technology and first checks."
 kind: "cheat-sheet"
 platform: "beyondtrust"
-updated: 2026-10-12
+updated: 2026-10-26
 ---
 
-A quick reference for the BeyondTrust products you are most likely to meet in privileged access management (PAM) roles. Product names have changed over the years, so you will still hear the old ones: Endpoint Privilege Management for Windows and Mac grew out of Avecto Defendpoint, Privileged Remote Access (PRA) out of Bomgar, and Endpoint Privilege Management for Unix and Linux out of PowerBroker.
+A quick reference for the BeyondTrust products you are most likely to meet in privileged access management (PAM) roles. BeyondTrust groups them under its Pathfinder platform. Product names have changed over the years, so you will still hear the old ones: Endpoint Privilege Management for Windows and Mac grew out of Avecto Defendpoint, Privileged Remote Access (PRA) out of Bomgar, and Endpoint Privilege Management for Unix and Linux out of PowerBroker.
 
 Menus and defaults move between releases, and the cloud and on-premises editions differ. Confirm anything you plan to change in production against the documentation for your version.
 
@@ -21,7 +21,9 @@ Menus and defaults move between releases, and the cloud and on-premises editions
 | Privileged Remote Access (PRA) | Controlled remote access for staff and vendors without a VPN | Appliance, Jump Clients, Jumpoints, Jump Items, Vault |
 | Remote Support | Help desk remote support on the same appliance technology as PRA | Representatives, support sessions |
 | AD Bridge | Joins Unix and Linux hosts to Active Directory | Group Policy for Linux |
-| Entitle | Just-in-time access to cloud and SaaS permissions | Bundles, approval workflows |
+| Entitle | Just-in-time access to cloud and SaaS permissions (acquired by BeyondTrust in April 2024) | Bundles, approval workflows |
+| Identity Security Insights | Identity threat detection and visibility across the identity estate | Detections |
+| Workload Credentials | Cloud-native secrets management for workloads, announced in August 2026 | Check the current documentation |
 
 ## BeyondInsight essentials
 
@@ -56,13 +58,13 @@ Menus and defaults move between releases, and the cloud and on-premises editions
 
 | Role | Can do |
 |---|---|
-| Requestor | Request passwords or sessions |
-| Approver | Approve or deny requests |
-| Requestor/Approver | Both, but not for their own requests |
-| ISA (Information Systems Administrator) | Retrieve without the request and approval workflow |
-| Auditor | View activity and recordings |
-| Recorded Session Reviewer / Active Session Reviewer | Review recordings, or watch and terminate live sessions |
-| Credentials Manager | Manage credentials on managed accounts |
+| Requester | Request passwords or session connection files (an access policy is chosen with the role) |
+| Approver | Approve or deny requests. A user can hold both roles, but cannot approve their own requests when dual control is enforced |
+| ISA (Information Security Administrator) | Set up managed systems and accounts; can bypass the request and approval workflow, so assign it sparingly |
+| Auditor | Run reports and replay recorded sessions. Auditor-Sessions and Auditor-Reports split those two rights |
+| Recorded Session Reviewer | Comment on, mark as reviewed or archive completed sessions |
+| Active Session Reviewer | Watch, lock or terminate live sessions and cancel requests |
+| Credentials Manager | Set credentials on managed accounts through the API |
 
 **Request lifecycle:** request, approval (or auto-approval), check out the password or launch a session, check in (release), password change after release if configured.
 
@@ -73,6 +75,8 @@ Menus and defaults move between releases, and the cloud and on-premises editions
 ```
 
 For RDP, Direct Connect uses an RDP file that the user downloads for each account and system.
+
+**Deployment:** self-hosted Password Safe runs on a U-Series Appliance, either physical or virtual (for example on Hyper-V, Nutanix, AWS or Azure). BeyondTrust's supported platforms page states that software installs are not supported for Password Safe. If you still run a U-Series 2016 virtual appliance, BeyondTrust has set its end of life for 31 December 2026, so plan the move to a 2022 appliance or to the cloud service.
 
 **Password Safe Cloud** runs the console as SaaS. On-premises work, such as discovery, password changes and session proxying inside your network, goes through Resource Brokers that you deploy.
 
@@ -117,7 +121,8 @@ curl -s -b ps.cookie -X POST "$BASE/Auth/Signout"
 - Within a workstyle, the first matching rule wins, so put specific rules above general ones.
 - Prefer publisher matching for signed software. Hash rules break when the vendor ships an update.
 - Start with rules that allow and audit rather than block, review what users actually elevate, then tighten.
-- Policy can be managed from the EPM SaaS console, BeyondInsight, Group Policy or Trellix (McAfee) ePO, depending on how your organisation deployed it.
+- Policy can be managed from the EPM SaaS console, BeyondInsight or Group Policy, and in older (legacy) deployments through Trellix (McAfee) ePO, depending on how your organisation deployed it.
+- For a step-by-step rollout plan, read [Removing local admin rights with BeyondTrust EPM](/articles/remove-local-admin-rights-beyondtrust-epm).
 
 ## EPM for Unix and Linux quick reference
 

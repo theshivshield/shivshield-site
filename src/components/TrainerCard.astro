@@ -9,7 +9,7 @@ const initials = trainer.name.split(' ').map((w) => w[0]).join('').slice(0, 2);
     ? <img src={trainer.photo} alt={`${trainer.name}, ${trainer.role}`} width="120" height="120" class="photo" loading="lazy" />
     : <div class="photo initials" aria-hidden="true">{initials}</div>}
   <div>
-    <span class="eyebrow">Your trainer</span>
+    <h2 class="eyebrow">Your trainer</h2>
     <h3>{trainer.name}</h3>
     <p class="muted small">{trainer.role} · {trainer.years} years in privileged access management</p>
     <p>{trainer.summary}</p>

@@ -3,7 +3,7 @@ title: "Microsoft Entra ID cheat sheet: hybrid sync, Conditional Access, PIM, go
 description: "Microsoft Entra ID (formerly Azure Active Directory) quick reference: hybrid sync and sign-in options, Conditional Access building blocks, PIM, governance and Graph PowerShell commands."
 kind: "cheat-sheet"
 platform: "entra"
-updated: 2026-10-12
+updated: 2026-10-26
 ---
 
 A quick reference for administrators and engineers working with Microsoft Entra ID (formerly Azure Active Directory). Microsoft renames features and moves menus often, so treat menu paths as a guide and check Microsoft Learn before you change production.
@@ -33,7 +33,7 @@ Licensing changes over time. Check Microsoft's current comparison page before yo
 | Default sync interval | Every 30 minutes | Every two minutes |
 | Choose it when | You need features or customisation Cloud Sync does not offer | Starting fresh, simpler topologies, mergers and acquisitions |
 
-Microsoft now develops new sync features mainly on Cloud Sync and describes it as the recommended path for most organisations. It also publishes a feature comparison between the two: check it against your requirements, such as writeback options and custom sync rules, before you choose.
+Microsoft describes Cloud Sync as its strategic direction for hybrid identity synchronisation and says new features are being developed primarily on it, making it the recommended path for most organisations. In April 2026 it announced a phased transition from Connect Sync to Cloud Sync: from July 2026 it began notifying tenants of their individual transition windows, starting with those whose needs Cloud Sync already meets ([Microsoft Entra what's new](https://learn.microsoft.com/en-us/entra/fundamentals/whats-new)). Check the feature comparison in Microsoft's migration decision guide against your requirements, such as writeback options and custom sync rules, before you plan the move.
 
 **Sign-in methods**
 
@@ -43,7 +43,7 @@ Microsoft now develops new sync features mainly on Cloud Sync and describes it a
 | Pass-through authentication (PTA) | Agents validate the password against AD in real time | On-premises password policy applies; run several agents |
 | Federation (AD FS or another IdP) | An on-premises or third-party IdP authenticates the user | Most complex; Microsoft recommends moving to cloud authentication |
 
-Also know: Seamless SSO, password writeback (for self-service password reset), staged rollout (to move from federation to cloud authentication group by group), soft match and hard match (`ms-DS-ConsistencyGuid` as the source anchor), and Entra Connect Health.
+Also know: Seamless SSO, password writeback (for self-service password reset), staged rollout (to move from federation to cloud authentication group by group), soft match and hard match (`ms-DS-ConsistencyGuid` as the source anchor), and Entra Connect Health. Since 1 June 2026, Entra ID blocks Connect Sync and Cloud Sync from hard-matching a new AD user to an existing cloud-managed user that holds a Microsoft Entra role, which stops attackers taking over privileged cloud accounts from on-premises AD.
 
 ```powershell
 # On the Entra Connect Sync server
@@ -78,7 +78,18 @@ Set-ADSyncScheduler -SyncCycleEnabled $true      # resume
 6. With P2: sign-in risk requires MFA; high user risk requires a secure password change.
 7. A compliant or hybrid joined device for admin portals and sensitive apps.
 
-Create new policies in **report-only** mode, use the **What If** tool, and read the Conditional Access tab in sign-in logs before switching a policy on. Review the Microsoft-managed policies in your tenant too.
+Create new policies in **report-only** mode, use the **What If** tool, and read the Conditional Access tab in sign-in logs before switching a policy on. Review the Microsoft-managed policies in your tenant too. For the reasoning behind each policy, see [designing Conditional Access policies](/articles/entra-conditional-access-policy-design).
+
+## Authentication methods: dates to know
+
+| Date | Change |
+|---|---|
+| 30 September 2025 | Methods can no longer be managed in the legacy MFA and SSPR policies; use the authentication methods policy |
+| 1 September 2026 | Passkeys become the default sign-in experience and are enabled automatically for users enabled for SMS or voice, with a registration nudge |
+| 1 February 2027 | Microsoft-provided SMS and voice delivery retires for all users except Global Administrators and external users (including for SSPR). Users whose only MFA method is SMS or voice must register a passkey to continue |
+| 1 July 2027 | The same retirement for Global Administrators and external users |
+
+Organisations that still need SMS or voice can use a telephony provider from Microsoft Security Store, which Microsoft says customers can configure from 30 October 2026. Check the [SMS and voice retirement page](https://learn.microsoft.com/en-us/entra/identity/authentication/concept-sms-voice-retirement) for the current details and opt-out options before you plan.
 
 ## Privileged Identity Management (PIM)
 
@@ -99,7 +110,7 @@ Configure it in the Privileged Identity Management area of the Microsoft Entra a
 
 | Feature | What it does |
 |---|---|
-| Entitlement management | Catalogs hold resources (groups, apps, SharePoint sites, roles). Access packages bundle them, and policies set who can request, approval, expiry and reviews. Connected organisations bring in guests |
+| Entitlement management | Catalogues hold resources (groups, apps, SharePoint sites, roles). Access packages bundle them, and policies set who can request, approval, expiry and reviews. Connected organisations bring in guests |
 | Access reviews | Recurring reviews of group, app and role access by managers, owners or the users themselves, with automatic removal of denied access |
 | Lifecycle workflows | Joiner, mover and leaver tasks, such as a Temporary Access Pass for a new starter or removing groups on the last day, triggered by HR dates |
 | Terms of use | Users accept terms before access, enforced through Conditional Access |
@@ -107,7 +118,7 @@ Configure it in the Privileged Identity Management area of the Microsoft Entra a
 
 ## Microsoft Graph PowerShell
 
-The older MSOnline and AzureAD modules are retired or retiring, so build new scripts on Microsoft Graph PowerShell (or the Microsoft Entra PowerShell module, which is built on Graph).
+The MSOnline module was retired in 2025, and the AzureAD module is deprecated and past the end of its support period, so build new scripts on Microsoft Graph PowerShell (or the Microsoft Entra PowerShell module, which is built on Graph).
 
 ```powershell
 Install-Module Microsoft.Graph -Scope CurrentUser

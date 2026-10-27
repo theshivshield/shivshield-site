@@ -3,10 +3,10 @@ title: "Idira (formerly CyberArk) PAM cheat sheet: components, ports, admin task
 description: "Quick reference for Idira (formerly CyberArk) PAM: what each component does, default communication flows, where to do key admin tasks, log files and first checks for common errors."
 kind: "cheat-sheet"
 platform: "idira"
-updated: 2026-10-12
+updated: 2026-10-26
 ---
 
-A one-page reference for Idira (formerly CyberArk) Privileged Access Manager, for administrators and engineers who know the basics and want the facts in one place. Palo Alto Networks renamed CyberArk as Idira in May 2026. Component names, file names and most screens still say CyberArk, so this sheet uses the names you will actually see.
+A one-page reference for Idira (formerly CyberArk) Privileged Access Manager, for administrators and engineers who know the basics and want the facts in one place. Palo Alto Networks introduced Idira as the platform's new name in May 2026, and the brand is changing in phases: PAM Self-Hosted 15.2 is the first version with the Idira logo and name in its interface, and that phase is branding only. Folder paths, service names, file names and older documentation still say CyberArk, so this sheet uses the names you will actually see.
 
 The defaults below are for a typical self-hosted deployment. Versions differ, so check the documentation for your release before you change a firewall rule or a production setting.
 
@@ -19,11 +19,11 @@ The defaults below are for a typical self-hosted deployment. Versions differ, so
 | CPM (Central Policy Manager) | Changes, verifies and reconciles passwords on targets; runs discovery | Windows server |
 | PSM (Privileged Session Manager) | Isolates, monitors and records sessions (RDP, web, database and other clients) | Windows server with Remote Desktop Session Host |
 | PSMP (PSM for SSH) | Isolates and records SSH sessions | Linux server |
-| PTA (Privileged Threat Analytics) | Detects suspicious use of privileged accounts and can trigger rotation | Linux appliance or SaaS |
+| PTA (Privileged Threat Analytics) | Detects suspicious use of privileged accounts and can trigger rotation | Linux server in self-hosted deployments; check the documentation for your edition's threat detection options |
 | PrivateArk Client | Older Windows client for Vault administration: users, Master logon, some Vault settings | Admin workstation or Vault server |
 | DR Vault and Vault cluster | Disaster recovery at a second site; local high availability | Windows servers |
 | Credential Provider and Central Credential Provider (CCP) | Give applications credentials without hard-coding them | Agent on the application server, or a web service (CCP) |
-| Conjur (Secrets Manager) | Secrets for DevOps, containers and pipelines | Linux, containers or SaaS |
+| Secrets Manager (built on Conjur) | Secrets for DevOps, containers and pipelines | Self-hosted (Linux or containers) or SaaS |
 | EPM (Endpoint Privilege Manager) | Removes local admin rights and controls elevation on endpoints | SaaS console with endpoint agents |
 
 **Privilege Cloud** is the SaaS version. The vendor hosts the Vault and PVWA, and you install the connector components (CPM and PSM, plus connector management) on your own servers. Connectors make outbound connections only. Take the exact host names and ports from your tenant's connector prerequisites rather than from memory.
@@ -96,6 +96,7 @@ When a credential file and the Vault password fall out of step, the component ca
 - **Recovery private key:** kept offline on the Master CD or equivalent secure media, never on the Vault server. Needed only to log on as the Master user or for emergency recovery.
 - **`DBParm.ini`:** the main Vault parameter file, including key locations and firewall exceptions.
 - **The DR Vault is not a backup.** Deletions and corruption replicate too. Keep PAReplicate backups and test a restore.
+- **Licence file:** the PAM Self-Hosted 15.2 release notes say that from 6 September 2026 licence files are downloaded through the Ecosystem Hub, no longer from the Idira Community and Marketplace.
 
 ## Log files
 
@@ -159,5 +160,6 @@ Use a dedicated API user with only the safe permissions it needs, and never put 
 
 - Test yourself with the [Idira interview questions](/resources/idira-interview-questions), which cover the same components in interview form.
 - Build the components yourself using the [home lab guide](/resources/home-lab-guide), then break them on purpose and use this sheet to fix them.
+- Go deeper on password management in [how Idira CPM rotates privileged passwords](/articles/idira-cpm-password-rotation-explained).
 - Read [CyberArk is now Idira](/articles/cyberark-is-now-idira) and [just-in-time privileged access](/articles/just-in-time-privileged-access) for the bigger picture.
 - For a guided lab with a trainer, see the [Idira (formerly CyberArk) training](/idira-cyberark-training) or [book a demo](/book-demo).

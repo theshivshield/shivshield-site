@@ -3,7 +3,7 @@ title: "Build an identity security home lab on a budget"
 description: "How to build an identity security home lab cheaply: your own hardware or the cloud, a Windows AD domain, free Okta and Microsoft tenants, snapshots and the safety rules that keep it legal and safe."
 kind: "guide"
 platform: "general"
-updated: 2026-10-12
+updated: 2026-10-26
 ---
 
 You learn identity security by doing it: building a domain, connecting it to a cloud identity provider, onboarding accounts, breaking sign-in and fixing it. A home lab gives you a place to do that without risking anyone's production systems, and it gives you material for your portfolio and your interview answers.
@@ -115,7 +115,7 @@ New-ADUser -Name "svc_sql" -SamAccountName "svc_sql" -Path "OU=Service Accounts,
 
 ### Okta
 
-Okta stopped creating new Developer Edition orgs in May 2025 and replaced them with the **Integrator Free Plan**, which you sign up for on the Okta developer site. Okta describes it as being for development and testing, not production use, and lists what it includes in its org defaults documentation. At the time of writing, that page lists SSO, Universal Directory, adaptive MFA, Lifecycle Management, API Access Management and Workflows, with tight limits, such as 10 active users and a cap of five on Workflows. Check the page for the current limits.
+Okta stopped creating new Developer Edition orgs in May 2025 and replaced them with the **Integrator Free Plan**, which you sign up for on the Okta developer site. Okta describes it as being for development and testing, not production use, and lists what it includes in its org defaults documentation. At the time of writing, that page lists SSO, Universal Directory, adaptive MFA, Lifecycle Management, API Access Management and Workflows, with tight limits, such as 10 active users and a cap of five on Workflows. The same page says these orgs are deactivated if no users sign in for 90 consecutive days, so sign in regularly while you are using it. Check the page for the current limits.
 
 Use it to practise:
 
@@ -133,7 +133,7 @@ The **Microsoft 365 Developer Program** still exists, but its free E5 sandbox is
 If you do not qualify, you can still build a useful Entra lab:
 
 - Creating a free Azure account gives you a Microsoft Entra tenant with **Entra ID Free**. Microsoft asks for identity verification, which may include a payment card.
-- Entra ID Free covers users and groups, app registrations, enterprise apps with SSO, security defaults, and sync from your lab AD with Entra Connect Sync or Cloud Sync.
+- Entra ID Free covers users and groups, app registrations, enterprise apps with SSO, security defaults, and sync from your lab AD with Entra Cloud Sync or Connect Sync. Cloud Sync is the one Microsoft now recommends for most organisations, and it needs only a lightweight agent on SRV01.
 - Conditional Access needs Entra ID P1, and PIM and Identity Protection need P2. Look in the admin centre for current trial offers, and plan your practice so that you use a trial's time well.
 
 ### Idira (formerly CyberArk), BeyondTrust and SailPoint

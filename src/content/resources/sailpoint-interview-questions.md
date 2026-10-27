@@ -3,10 +3,10 @@ title: "SailPoint interview questions: 32 questions on Identity Security Cloud a
 description: "SailPoint interview questions with model answers on Identity Security Cloud (formerly IdentityNow) and IdentityIQ: sources, transforms, roles, certifications and rules."
 kind: "interview-questions"
 platform: "sailpoint"
-updated: 2026-10-12
+updated: 2026-10-26
 ---
 
-These questions come up in interviews for SailPoint engineer, IGA analyst and identity governance consultant roles. Most cover SailPoint Identity Security Cloud (formerly IdentityNow), the SaaS platform, with a separate section on IdentityIQ, the self-hosted product that many large organisations still run.
+These questions come up in interviews for SailPoint engineer, IGA analyst and identity governance consultant roles. Most cover SailPoint Identity Security Cloud (formerly IdentityNow), the SaaS platform, with a separate section on IdentityIQ, the self-hosted product that many large organisations still run. Since August 2026 SailPoint has presented the SaaS platform as SailPoint Human Fabric, "the evolution of the Identity Security Cloud", so be ready to hear all three names; the answers below use Identity Security Cloud, as most interviewers still do.
 
 **How to use this page:** answer each question out loud before you read the model answer. SailPoint interviews often go deep on one area you mention, so for every answer be ready with an example: a transform you wrote, a source you connected, or a campaign you ran.
 
@@ -172,7 +172,8 @@ I would inventory what IdentityIQ does today: applications, custom rules, workfl
 
 ## Next steps
 
-- Revise the terms with the [SailPoint cheat sheet](/resources/sailpoint-cheat-sheet) and read [IdentityNow is now Identity Security Cloud](/articles/identitynow-to-identity-security-cloud) for the product history interviewers ask about.
+- Revise the terms with the [SailPoint cheat sheet](/resources/sailpoint-cheat-sheet) and read [IdentityNow, Identity Security Cloud and Human Fabric](/articles/identitynow-to-identity-security-cloud) for the product history interviewers ask about.
+- Go deeper on questions 16 and 17 with [running access certification campaigns](/articles/sailpoint-access-certification-campaigns).
 - If IGA is new to you, [PAM, IGA and access management explained](/articles/pam-iga-access-management-explained) gives the big picture.
 - Plan your path with the [identity security career roadmap](/resources/identity-security-career-roadmap).
 - For a hands-on tenant, guided labs and mock interviews, see the [SailPoint training](/sailpoint-training) or [book a demo](/book-demo).

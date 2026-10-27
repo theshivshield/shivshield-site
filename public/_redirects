@@ -14,7 +14,12 @@
 /privacy                  /privacy-policy   301
 /refund                   /refund-policy    301
 
-# The blog became Articles and Resources (October 2026).
+# GoDaddy online store pages (course products) to the course list.
+/shop/*                   /courses          301
+/shop                     /courses          301
+
+# The blog became Articles and Resources (October 2026). The old blog had no posts, so old
+# post addresses (GoDaddy used /blog/f/<post>) go to the article list rather than a 404.
 /blog/idira-cyberark-interview-questions  /resources/idira-interview-questions  301
-/blog/*                   /articles/:splat  301
+/blog/*                   /articles         301
 /blog                     /articles         301

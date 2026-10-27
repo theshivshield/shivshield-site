@@ -3,10 +3,10 @@ title: "Okta cheat sheet: objects, policies, SSO, SCIM, Workflows and System Log
 description: "Okta Workforce Identity quick reference: core objects, policy evaluation order, SAML and OIDC setup checklists, SCIM provisioning, Workflows and useful System Log queries."
 kind: "cheat-sheet"
 platform: "okta"
-updated: 2026-10-12
+updated: 2026-10-26
 ---
 
-A quick reference for Okta Workforce Identity administrators and engineers. Most organisations now run Okta Identity Engine (OIE), so this sheet uses OIE names. If your org is still on Classic Engine, the objects are similar but the policy model is different.
+A quick reference for Okta Workforce Identity administrators and engineers. Most organisations now run Okta Identity Engine (OIE), so this sheet uses OIE names. If your org is still on Classic Engine, the objects are similar but the policy model is different, and Okta has announced that it ends support for Self-Service Registration, Desktop SSO (IWA) and Device Trust on Classic Engine on 5 March 2027, so plan the upgrade to Identity Engine ([Okta developer blog](https://developer.okta.com/blog/2026/09/18/okta-classic-engine-deprecation)).
 
 ## Core objects
 
@@ -51,6 +51,7 @@ A quick reference for Okta Workforce Identity administrators and engineers. Most
 | Authenticator enrollment | Which authenticators users must or may enrol | Groups |
 | User profile | Self-service registration and progressive profiling | Apps |
 | Okta account management | Requirements for enrolling authenticators, recovery and unlock | The org |
+| Session protection | Monitoring for changes in session context that could indicate session hijacking | Check the documentation for your licence |
 | IdP routing rules | Which identity provider a user is sent to | Rules matched on user, app or network |
 | API access (authorization server) | Token lifetimes and allowed grants and scopes | Custom authorization servers |
 
@@ -116,7 +117,8 @@ Content-Type: application/scim+json
 | Table | Simple data storage inside Workflows |
 | Connection | An authorised connection to Okta or another application |
 | Delegated flow | A flow that selected non-super administrators can run |
-| Flopack | An exported set of flows, useful for backup and sharing |
+| Template | A flow or set of flows from Okta that demonstrates a use case, which you can add to your environment and adapt |
+| Export and import | Flows export as `.flow` files and folders as `.folder` files, useful for backup and for moving flows between orgs |
 
 Good first flows: leaver clean-up (transfer files, notify the manager), copying an attribute to an app that lacks SCIM, and a scheduled report of inactive users.
 

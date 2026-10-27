@@ -2,6 +2,7 @@
 title: "Azure AD is now Microsoft Entra ID: what changed for administrators"
 description: "Microsoft renamed Azure Active Directory as Microsoft Entra ID. What changed for administrators, what stayed the same, and what to update in scripts and runbooks."
 date: 2026-10-04
+updated: 2026-10-26
 platform: "entra"
 author: "ShivShield"
 tags: ["entra-id", "azure-ad", "microsoft", "access-management"]
@@ -54,7 +55,7 @@ The admin experience reflects this. The **Microsoft Entra admin center** at `ent
 
 ## The change that matters more: PowerShell
 
-The rename itself did not break any scripts. A separate change did. Microsoft deprecated the older **MSOnline** and **AzureAD** PowerShell modules, which depend on legacy back-end services (the AzureAD module, for example, is built on the Azure AD Graph API), and said they would keep working only until 30 March 2025. MSOnline was then retired in stages from April 2025, and Microsoft set a separate, later retirement timeline for the AzureAD module. Treat both as retired: if a runbook still begins with `Connect-MsolService` or `Connect-AzureAD`, it needs rewriting.
+The rename itself did not break any scripts. A separate change did. Microsoft deprecated the older **MSOnline** and **AzureAD** PowerShell modules, which depend on legacy back-end services (the AzureAD module, for example, is built on the Azure AD Graph API), from 30 March 2024, with support limited to critical security fixes until 30 March 2025. MSOnline was then retired in stages from April 2025, and Microsoft's migration FAQ lists it as retired from 30 May 2025. The AzureAD module was given a separate, later retirement timeline, but it is past the end of its support, and the Azure AD Graph API it depends on reached the end of extended access on 31 August 2025, so treat both as retired: if a runbook still begins with `Connect-MsolService` or `Connect-AzureAD`, it needs rewriting ([Microsoft migration FAQ](https://learn.microsoft.com/en-us/powershell/azure/active-directory/migration-faq?view=azureadps-2.0)).
 
 The replacements are:
 
@@ -82,8 +83,10 @@ Several things changed in Microsoft Entra ID around the same period. They are no
 
 - **Authentication methods policy.** Microsoft has moved MFA and self-service password reset (SSPR) method settings into a single, unified authentication methods policy. From 30 September 2025, methods can no longer be managed in the legacy MFA and SSPR policies, so documentation that still points there is out of date.
 - **Number matching** became the default for Microsoft Authenticator push notifications in May 2023, to reduce MFA fatigue attacks.
-- **Mandatory MFA for Azure administration.** Microsoft has been enforcing MFA for sign-ins to Azure management portals and tools in phases. Check the current status in Microsoft's documentation for your tenant.
-- **Azure AD Graph**, the older API behind the AzureAD module, was retired in stages from late 2024 through 2025. Applications and scripts should use Microsoft Graph.
+- **Mandatory MFA for Azure administration.** Microsoft enforces MFA in phases. Phase 1, from October 2024, covers the Azure portal, the Microsoft Entra admin center and the Intune admin center. Phase 2, rolling out gradually from 1 October 2025, covers create, update and delete operations through Azure CLI, Azure PowerShell, the Azure mobile app, infrastructure as code tools and the REST API. Postponement of phase 2 was only available until 1 July 2026, so check your tenant's status in Microsoft's [mandatory MFA documentation](https://learn.microsoft.com/en-us/entra/identity/authentication/concept-mandatory-multifactor-authentication) and make sure automation uses workload identities rather than user accounts.
+- **Azure AD Graph**, the older API behind the AzureAD module, was retired in stages between August 2024 and the end of extended access on 31 August 2025. Applications and scripts should use Microsoft Graph.
+- **Passkeys by default and the end of Microsoft-provided SMS and voice.** From 1 September 2026, passkeys are the default sign-in experience, and from 1 February 2027 Microsoft stops providing SMS and voice delivery for authentication (1 July 2027 for Global Administrators and external users). Organisations that still need SMS or voice must use a telephony provider from Microsoft Security Store ([Microsoft Learn](https://learn.microsoft.com/en-us/entra/identity/authentication/concept-sms-voice-retirement)).
+- **From Connect Sync to Cloud Sync.** In 2026 Microsoft began a phased transition of tenants from Microsoft Entra Connect Sync to Microsoft Entra Cloud Sync, notifying each organisation of its transition window, and it now develops new sync features primarily on Cloud Sync.
 
 ## What administrators should update now
 
@@ -92,8 +95,9 @@ If you have not done a clean-up since the rename, here is a practical checklist:
 1. **Runbooks and documentation.** Replace "Azure AD" with "Microsoft Entra ID", and update screenshots and navigation steps to the Microsoft Entra admin center.
 2. **Scripts.** Search your repositories and scheduled tasks for `MSOnline`, `AzureAD`, `Connect-MsolService` and `Connect-AzureAD`, and migrate them.
 3. **Licensing records.** Update procurement and asset records from Azure AD Premium P1 and P2 to Microsoft Entra ID P1 and P2, so that finance and IT are talking about the same thing.
-4. **Architecture diagrams.** Label the cloud directory as Microsoft Entra ID and the on-premises directory as Active Directory, with Microsoft Entra Connect Sync or Cloud Sync between them.
-5. **Training material.** Make sure new starters learn the current names, while still recognising the old ones in older tickets.
+4. **Architecture diagrams.** Label the cloud directory as Microsoft Entra ID and the on-premises directory as Active Directory, with Microsoft Entra Connect Sync or Cloud Sync between them, and note any planned move to Cloud Sync.
+5. **MFA methods.** If users still rely on SMS or voice, plan their move to passkeys or Microsoft Authenticator before the February 2027 retirement.
+6. **Training material.** Make sure new starters learn the current names, while still recognising the old ones in older tickets.
 
 ## How to describe your skills
 
@@ -109,7 +113,7 @@ On LinkedIn, list "Microsoft Entra ID" and "Azure Active Directory" as separate 
 
 ## Next steps
 
-- Keep the [Microsoft Entra ID cheat sheet](/resources/entra-id-cheat-sheet) open while you update your runbooks.
+- Keep the [Microsoft Entra ID cheat sheet](/resources/entra-id-cheat-sheet) open while you update your runbooks, and review your policies against [designing Conditional Access policies](/articles/entra-conditional-access-policy-design).
 - Test yourself with the [Microsoft Entra ID interview questions](/resources/entra-id-interview-questions).
 - Learn how sign-in works under the hood in [SAML vs OIDC explained](/articles/saml-vs-oidc-explained), and how to strengthen it in [Phishing-resistant MFA explained](/articles/phishing-resistant-mfa-explained).
 - For structured, lab-based learning, see our [Microsoft Entra ID training](/microsoft-entra-id-training).

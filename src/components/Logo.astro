@@ -1,18 +1,13 @@
 ---
 const { light = false } = Astro.props;
 ---
-<span class="logo" aria-label="ShivShield">
-  <svg width="30" height="34" viewBox="0 0 30 34" aria-hidden="true">
-    <path d="M15 1 2 6v9.5C2 24.2 7.6 30.6 15 33c7.4-2.4 13-8.8 13-17.5V6L15 1Z" fill="#12a594" />
-    <path d="M15 4.3 5 8.2v7.3c0 6.8 4.2 11.9 10 14.1V4.3Z" fill="#0b8a7c" />
-    <path d="M11 16.5 14 19.5 20.5 13" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
-  </svg>
-  <span class:list={['word', { light }]}>Shiv<b>Shield</b></span>
+<span class:list={['logo', { light }]}>
+  <img src="/brand/shield-88.webp" width="37" height="44" alt="" />
+  <span class="word">ShivShield</span>
 </span>
 <style>
   .logo { display: inline-flex; align-items: center; gap: 10px; }
-  .word { font-weight: 800; font-size: 1.3rem; letter-spacing: -0.02em; color: var(--navy-800); }
-  .word b { color: var(--teal-600); font-weight: 800; }
-  .word.light { color: #fff; }
-  .word.light b { color: #5fe0cf; }
+  .logo img { display: block; width: 37px; height: 44px; }
+  .word { font-weight: 800; font-size: 1.25rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--navy-800); }
+  .light .word { color: #fff; }
 </style>

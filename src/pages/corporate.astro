@@ -3,6 +3,9 @@ import Base from '../layouts/Base.astro';
 import LeadForm from '../components/LeadForm.astro';
 import { platforms } from '../data/content';
 
+const names = platforms.map((p) => p.name);
+const platformList = `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+
 const services = [
   {
     title: 'Team training',
@@ -11,7 +14,7 @@ const services = [
   },
   {
     title: 'Implementation',
-    text: 'Plan and deploy Idira (formerly CyberArk) or BeyondTrust PAM, or connect SailPoint, Okta and Entra ID, with knowledge transfer to your team.',
+    text: 'Plan and deploy Idira or BeyondTrust PAM, or connect SailPoint, Okta and Microsoft Entra ID, with knowledge transfer to your team.',
     points: ['Architecture and design', 'Installation and onboarding', 'Runbooks and handover'],
   },
   {
@@ -31,13 +34,15 @@ const services = [
     <div class="container">
       <span class="eyebrow">For companies and system integrators</span>
       <h1>Train your team. Fix your deployment.</h1>
-      <p class="lead">Practitioner-led team training and consulting for {platforms.map((p) => p.short).join(', ')}.</p>
+      <p class="lead">Practitioner-led team training and consulting for {platformList}.</p>
       <div class="btn-row"><a class="btn btn-primary" href="#quote">Request a call</a></div>
     </div>
   </section>
 
   <section class="section">
-    <div class="container grid grid-2">
+    <div class="container">
+      <div class="section-head"><h2>How we can help</h2></div>
+      <div class="grid grid-2">
       {services.map((s) => (
         <div class="card">
           <h3>{s.title}</h3>
@@ -45,6 +50,7 @@ const services = [
           <ul class="check-list small">{s.points.map((x) => <li>{x}</li>)}</ul>
         </div>
       ))}
+      </div>
     </div>
   </section>
 

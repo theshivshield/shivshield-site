@@ -3,9 +3,9 @@
   --navy-800: #0b1f3a;
   --navy-700: #13305a;
   --navy-100: #e8eef7;
-  --teal-600: #0b8a7c;
-  --teal-500: #12a594;
-  --teal-50: #e7f7f4;
+  --teal-600: #1f6f86;
+  --teal-500: #3b8fa6;
+  --teal-50: #e8f4f7;
   --amber-500: #f5a524;
   --amber-600: #db8c0b;
   --ink: #142033;
@@ -133,7 +133,7 @@ p {
 .dark .eyebrow,
 .hero .eyebrow,
 .page-hero .eyebrow {
-  color: #5fe0cf;
+  color: #7cc8d8;
 }
 
 .muted {
@@ -316,11 +316,11 @@ a.card:hover {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: var(--teal-50) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%230b8a7c'%3E%3Cpath d='M8.1 13.3 4.8 10l-1.1 1.1 4.4 4.4 9-9-1.1-1.1z'/%3E%3C/svg%3E") center / 14px no-repeat;
+  background: var(--teal-50) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%231f6f86'%3E%3Cpath d='M8.1 13.3 4.8 10l-1.1 1.1 4.4 4.4 9-9-1.1-1.1z'/%3E%3C/svg%3E") center / 14px no-repeat;
 }
 
 .dark .check-list li::before {
-  background-color: rgba(95, 224, 207, 0.15);
+  background-color: rgba(124, 200, 216, 0.15);
 }
 
 /* Notice for content Alok still has to supply */
@@ -475,7 +475,7 @@ details.acc .acc-body {
 .form input:focus,
 .form select:focus,
 .form textarea:focus {
-  outline: 3px solid rgba(18, 165, 148, 0.25);
+  outline: 3px solid rgba(59, 143, 166, 0.3);
   border-color: var(--teal-500);
 }
 
@@ -587,7 +587,7 @@ pre[class*='language-'],
 .token.attr-name,
 .token.string,
 .token.char,
-.token.builtin { color: #5fe0cf; }
+.token.builtin { color: #7cc8d8; }
 .token.operator,
 .token.entity,
 .token.url,
@@ -664,7 +664,7 @@ pre[class*='language-'],
   display: grid;
   place-items: center;
   padding: 48px 16px;
-  background: radial-gradient(900px 400px at 10% 0%, rgba(18, 165, 148, 0.12), transparent 60%), var(--bg-soft);
+  background: radial-gradient(900px 400px at 10% 0%, rgba(59, 143, 166, 0.12), transparent 60%), var(--bg-soft);
 }
 
 .auth-card {
@@ -775,7 +775,7 @@ pre[class*='language-'],
 .meter > span {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, var(--teal-500), #3ee08f);
+  background: linear-gradient(90deg, var(--teal-600), var(--teal-500));
   border-radius: 999px;
 }
 

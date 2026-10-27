@@ -2,6 +2,7 @@
 title: "Phishing-resistant MFA explained: passkeys, FIDO2 and number matching"
 description: "Why SMS codes and push approvals can still be phished, how FIDO2 passkeys and certificates resist it, where number matching fits, and how to roll it out in Entra and Okta."
 date: 2026-09-15
+updated: 2026-10-26
 platform: "general"
 author: "ShivShield"
 tags: ["mfa", "passkeys", "fido2", "phishing", "access-management"]
@@ -87,7 +88,7 @@ But number matching is **not phishing-resistant**. In an AiTM attack, the fake p
 
 | Method | Phishing-resistant? | Notes |
 | --- | --- | --- |
-| SMS or voice code | No | Vulnerable to SIM swap and relay; use only as a last-resort fallback |
+| SMS or voice code | No | Vulnerable to SIM swap and relay; use only as a last-resort fallback. Microsoft is retiring its own SMS and voice delivery in Entra ID from February 2027 |
 | Authenticator app code (TOTP) | No | Codes can be relayed in real time |
 | Push approve or deny | No | Vulnerable to MFA fatigue |
 | Push with number matching | No | Resists MFA fatigue, but can still be relayed by AiTM |
@@ -103,11 +104,12 @@ But number matching is **not phishing-resistant**. In an AiTM attack, the fake p
 3. **Run in report-only mode** before enforcing, and check the sign-in logs for who would be blocked.
 4. **Bootstrap safely** with a **Temporary Access Pass**, so users can register a passkey without first registering a weaker method that attackers could later abuse.
 5. **Remove weaker fallbacks** for protected groups. If a user can still choose SMS, an attacker can try to force a downgrade.
+6. **Plan for Microsoft's own timeline.** From 1 September 2026, passkeys are the default sign-in experience in Entra ID and users enabled for SMS or voice are nudged to register one. From 1 February 2027, Microsoft stops providing SMS and voice delivery (1 July 2027 for Global Administrators and external users), and users whose only method is SMS or voice must register a passkey before they can continue. Organisations that still need SMS or voice will have to contract a telephony provider through Microsoft Security Store ([Microsoft Learn](https://learn.microsoft.com/en-us/entra/identity/authentication/concept-sms-voice-retirement)).
 
 ## Rolling it out in Okta
 
 1. **Enable authenticators** such as FIDO2 (WebAuthn), Okta Verify with FastPass and, where relevant, smart card authentication.
-2. **Write authentication policies** for sensitive applications and the Admin Console that require a phishing-resistant possession factor.
+2. **Write app sign-in policies** (formerly called authentication policies) for sensitive applications and the Admin Console that require a phishing-resistant possession factor.
 3. **Turn on number challenge** for Okta Verify push as an interim protection for users who are not yet on phishing-resistant methods.
 4. **Review enrolment and recovery** so that a user who loses a device cannot recover with a weaker method that bypasses your policy.
 

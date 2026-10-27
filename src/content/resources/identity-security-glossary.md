@@ -3,7 +3,7 @@ title: "Identity security glossary: PAM, IGA and access management terms A to Z"
 description: "Plain-English definitions of identity security terms: PAM, IGA, access management, protocols, Zero Trust, and Idira, BeyondTrust, SailPoint, Okta and Entra ID components."
 kind: "glossary"
 platform: "general"
-updated: 2026-10-12
+updated: 2026-10-26
 ---
 
 Identity security has a lot of jargon, and every vendor adds its own. This glossary explains the terms you will meet most often in privileged access management (PAM), identity governance and administration (IGA) and access management, plus the protocols underneath them and the main component names of five platforms: Idira (formerly CyberArk), BeyondTrust, SailPoint, Okta and Microsoft Entra ID (formerly Azure Active Directory).
@@ -55,11 +55,12 @@ Product-specific terms say which platform they belong to. Where two vendors use 
 
 ## G
 
-- **Global session policy**: In Okta Identity Engine, the policy that controls the Okta session itself: who can sign in, which authenticators establish the session and how long it lasts. Per-application rules are set in authentication policies.
+- **Global session policy**: In Okta Identity Engine, the policy that controls the Okta session itself: who can sign in, which authenticators establish the session and how long it lasts. Per-application rules are set in app sign-in policies (previously called authentication policies).
 
 ## H
 
 - **Hardware security module (HSM)**: A tamper-resistant device that stores and uses cryptographic keys so they never sit in a file on disk. The Idira Vault's Server key can be held in an HSM.
+- **Human Fabric**: SailPoint Human Fabric, which SailPoint introduced in August 2026 as the evolution of Identity Security Cloud. The concepts and configuration are the same as Identity Security Cloud, and many job listings still use the older names.
 - **Hybrid identity**: Running on-premises Active Directory and a cloud identity service together, with accounts synchronised so users sign in with one identity everywhere.
 
 ## I
@@ -69,9 +70,10 @@ Product-specific terms say which platform they belong to. Where two vendors use 
 - **Identity governance and administration (IGA)**: The discipline that decides who should have access to what, provisions and removes that access, and proves it is correct through reviews and policies. SailPoint is a leading IGA platform, and Entra ID Governance and Okta Identity Governance cover parts of the same ground.
 - **Identity profile**: In SailPoint Identity Security Cloud, the configuration that builds identities from an authoritative source, maps their attributes and sets their lifecycle states.
 - **Identity provider (IdP)**: The system that authenticates users and vouches for their identity to applications, such as Okta or Microsoft Entra ID. The application on the other side is the service provider or relying party.
-- **Identity Security Cloud (ISC)**: SailPoint Identity Security Cloud (formerly IdentityNow), SailPoint's software-as-a-service identity governance platform.
+- **Identity Security Cloud (ISC)**: SailPoint Identity Security Cloud (formerly IdentityNow), SailPoint's software-as-a-service identity governance platform. Since August 2026 SailPoint has presented it as SailPoint Human Fabric.
 - **Identity threat detection and response (ITDR)**: Tools and practices that detect attacks on identity systems themselves, such as credential theft, token replay and directory attacks, and respond to them.
 - **IdentityIQ (IIQ)**: SailPoint's self-hosted IGA product, a Java application that is customised through BeanShell rules, workflows and plug-ins.
+- **Idira**: The name Palo Alto Networks introduced in May 2026 for the CyberArk identity security platform, after completing its acquisition of CyberArk in February 2026. Components such as the Digital Vault, PVWA, CPM and PSM are unchanged, and the vendor exams still carry the CyberArk name at the time of writing.
 
 ## J
 
@@ -100,7 +102,7 @@ Product-specific terms say which platform they belong to. Where two vendors use 
 
 ## N
 
-- **Non-human identity (NHI)**: An identity used by software rather than a person, such as a service account, API key, workload identity, bot or AI agent. Securing them is a growing focus because they are numerous, often highly privileged and rarely reviewed.
+- **Non-human identity (NHI)**: An identity used by software rather than a person, such as a service account, API key, workload identity, bot or AI agent. Securing them is a growing focus because they are numerous, often highly privileged and rarely reviewed. See [Non-human identities: securing service accounts and AI agents](/articles/non-human-identities-service-accounts).
 
 ## O
 

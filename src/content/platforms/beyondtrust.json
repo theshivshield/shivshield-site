@@ -5,7 +5,7 @@
   "name": "BeyondTrust",
   "short": "BeyondTrust",
   "category": "PAM",
-  "vendorNote": "BeyondTrust is a leading PAM platform used widely by banks, healthcare and service providers.",
+  "vendorNote": "BeyondTrust is one of the long-established privileged access management vendors, alongside Idira (formerly CyberArk). Its Password Safe, Endpoint Privilege Management and Privileged Remote Access products are often run side by side.",
   "tagline": "BeyondTrust PAM Training",
   "audience": "For administrators and engineers who run or will run BeyondTrust in production.",
   "intro": "Learn BeyondTrust Password Safe, Endpoint Privilege Management and Privileged Remote Access from someone who has deployed them. You set up BeyondInsight, discover and onboard accounts, write Smart Rules and lock down endpoints in a hands-on lab.",
@@ -21,7 +21,7 @@
     "Endpoint Security Engineer",
     "IAM Consultant"
   ],
-  "certification": "BeyondTrust product certifications",
+  "certification": "BeyondTrust Certified Administrator exams",
   "trainer": "alok",
   "live": {
     "title": "BeyondTrust PAM: Live Instructor-Led",
@@ -162,11 +162,11 @@
     },
     {
       "q": "What is the refund policy?",
-      "a": "If the course is not right for you, ask for a full refund before your third live class. The full terms are on the refund policy page."
+      "a": "Live batches: ask for a full refund any time before your third live class. Self-paced courses: a full refund within 7 days of purchase, as long as you have completed less than 25% of the course. The full terms are on the refund policy page."
     },
     {
       "q": "Is the certificate an official vendor certification?",
-      "a": "No. You receive a ShivShield certificate of completion. The course also prepares you for the vendor exam named on this page, which you book and pay for with the vendor."
+      "a": "No. You receive a ShivShield certificate of completion. BeyondTrust only certifies people who have completed its own instructor-led administration course for that product and then passed its exam, so this course does not replace that step. It gives you the hands-on practice and product knowledge the vendor course and exam build on."
     },
     {
       "q": "Do you guarantee a job?",

@@ -4,7 +4,7 @@ import PlatformCard from '../components/PlatformCard.astro';
 import BatchTable from '../components/BatchTable.astro';
 import TrainerCard from '../components/TrainerCard.astro';
 import CtaBand from '../components/CtaBand.astro';
-import { platforms, batches, platformById, tracks } from '../data/content';
+import { platforms, batches, platformById, tracks, trainer } from '../data/content';
 import { longDate, inr } from '../data/format';
 import { allArticles, allResources, RESOURCE_KINDS, topicLabel } from '../lib/library';
 
@@ -41,7 +41,7 @@ const fromPrice = Math.min(...platforms.map((p) => p.selfPaced.priceInr));
         )}
       </div>
       <ul class="hero-points">
-        <li><strong>A named trainer</strong><span>Learn from a practitioner with 11+ years in PAM, not an anonymous institute.</span></li>
+        <li><strong>A named trainer</strong><span>Learn from a practitioner with {trainer.years} years in PAM, not an anonymous institute.</span></li>
         <li><strong>Labs on every module</strong><span>Install, configure, break and fix the real products in a cloud lab.</span></li>
         <li><strong>Dated batches, clear prices</strong><span>Prices in rupees and dollars. Courses from {inr(fromPrice)}.</span></li>
         <li><strong>Try before you pay</strong><span>A free demo class, and module 1 of every course free with an account.</span></li>
@@ -119,7 +119,7 @@ const fromPrice = Math.min(...platforms.map((p) => p.selfPaced.priceInr));
       <div class="grid grid-2 why">
         <div>
           <h3>You know who teaches you</h3>
-          <p class="muted">Every course page names the trainer, with certifications you can verify. Most training institutes never tell you who is teaching.</p>
+          <p class="muted">Every live batch has a named trainer, shown on the course page with certifications you can verify before the batch opens. Many training institutes never say who is teaching.</p>
         </div>
         <div>
           <h3>Current product knowledge</h3>
@@ -229,7 +229,7 @@ const fromPrice = Math.min(...platforms.map((p) => p.selfPaced.priceInr));
   .all-link { margin-top: 18px; font-weight: 600; }
   @media (max-width: 760px) { .module-anatomy { grid-template-columns: 1fr 1fr; } }
   .hero {
-    background: radial-gradient(1200px 500px at 85% -10%, rgba(18, 165, 148, 0.25), transparent 60%),
+    background: radial-gradient(1200px 500px at 85% -10%, rgba(59, 143, 166, 0.3), transparent 60%),
       linear-gradient(140deg, var(--navy-900) 0%, var(--navy-800) 55%, #0d3b52 100%);
     color: #fff;
     padding: 84px 0 76px;
@@ -237,9 +237,9 @@ const fromPrice = Math.min(...platforms.map((p) => p.selfPaced.priceInr));
   .hero-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 56px; align-items: center; }
   .lead { font-size: 1.18rem; color: #c7d3e6; margin-bottom: 28px; max-width: 620px; }
   .lead strong { color: #fff; font-weight: 600; }
-  .next { margin: 22px 0 0; font-size: 0.95rem; color: #c7d3e6; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .next a { color: #5fe0cf; font-weight: 600; }
-  .dot { width: 9px; height: 9px; border-radius: 50%; background: #3ee08f; box-shadow: 0 0 0 4px rgba(62, 224, 143, 0.2); }
+  .next { margin: 22px 0 0; font-size: 0.95rem; color: #c7d3e6; display: flex; align-items: flex-start; gap: 10px; }
+  .next a { color: #7cc8d8; font-weight: 600; }
+  .dot { flex: none; width: 9px; height: 9px; margin-top: 0.5em; border-radius: 50%; background: #3ee08f; box-shadow: 0 0 0 4px rgba(62, 224, 143, 0.2); }
   .hero-points { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
   .hero-points li { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 12px; padding: 16px 18px; }
   .hero-points strong { display: block; color: #fff; }

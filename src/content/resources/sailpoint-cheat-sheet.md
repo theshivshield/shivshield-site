@@ -3,10 +3,10 @@ title: "SailPoint cheat sheet: Identity Security Cloud and IdentityIQ quick refe
 description: "SailPoint Identity Security Cloud and IdentityIQ at a glance: core objects, the identity lifecycle, transforms with small JSON examples, rule types, API basics and first checks."
 kind: "cheat-sheet"
 platform: "sailpoint"
-updated: 2026-10-12
+updated: 2026-10-26
 ---
 
-SailPoint has two main identity governance and administration (IGA) products. **SailPoint Identity Security Cloud (formerly IdentityNow)** is the SaaS platform; many job listings still call it IdentityNow. **IdentityIQ** is the software version that organisations run themselves. The concepts overlap, the vocabulary differs, and this sheet maps one to the other.
+SailPoint has two main identity governance and administration (IGA) products. **SailPoint Identity Security Cloud (formerly IdentityNow)** is the SaaS platform; many job listings still call it IdentityNow. In August 2026 SailPoint introduced **SailPoint Human Fabric** as "the evolution of the Identity Security Cloud", and the SaaS documentation now uses that name ([SailPoint press release](https://www.sailpoint.com/press-releases/sailpoint-identity-security-solution)). The objects, transforms and APIs below are unchanged, and this sheet keeps the ISC name that most tenants and job listings still use. **IdentityIQ** is the software version that organisations run themselves; IdentityIQ 9.0 was announced in October 2026. The concepts overlap, the vocabulary differs, and this sheet maps one to the other.
 
 ## ISC and IdentityIQ side by side
 
@@ -190,6 +190,6 @@ Other tools: the SailPoint CLI (`sail`), the PowerShell SDK and the API collecti
 ## Next steps
 
 - Practise answering transform and lifecycle questions with the [SailPoint interview questions](/resources/sailpoint-interview-questions).
-- Read [IdentityNow to Identity Security Cloud](/articles/identitynow-to-identity-security-cloud) to understand the rename and what moved.
+- Read [IdentityNow, Identity Security Cloud and Human Fabric](/articles/identitynow-to-identity-security-cloud) to understand the renames and what moved, and [running access certification campaigns](/articles/sailpoint-access-certification-campaigns) for campaign design.
 - See [PAM, IGA and access management explained](/articles/pam-iga-access-management-explained) for where IGA fits.
 - For guided ISC and IdentityIQ labs, see the [SailPoint training](/sailpoint-training) or [book a demo](/book-demo).

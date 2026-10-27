@@ -15,7 +15,7 @@ import { site, whatsappLink } from '../data/content';
     <div class="container layout">
       <LeadForm kind="contact" submitLabel="Send message" />
       <aside class="card">
-        <h3>Other ways to reach us</h3>
+        <h2 class="aside-title">Other ways to reach us</h2>
         <p><strong>Email</strong><br /><a href={`mailto:${site.email}`}>{site.email}</a></p>
         {site.whatsapp && <p><strong>WhatsApp</strong><br /><a href={whatsappLink('Hi ShivShield,')} target="_blank" rel="noopener">Chat with us</a></p>}
         <p><strong>Location</strong><br />{site.location} (online classes worldwide)</p>
@@ -24,6 +24,7 @@ import { site, whatsappLink } from '../data/content';
   </section>
 </Base>
 <style>
+  .aside-title { font-size: 1.2rem; }
   .layout { display: grid; grid-template-columns: 1fr 320px; gap: 40px; align-items: start; }
   @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
 </style>

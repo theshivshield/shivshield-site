@@ -13,7 +13,9 @@ import CtaBand from '../components/CtaBand.astro';
   </section>
   <section class="section">
     <div class="container">
+      <h2 class="sr-only">Batch dates</h2>
       <BatchTable />
+      <h2 class="notes-head">How live batches work</h2>
       <div class="grid grid-3 notes">
         <div class="card"><h3>Small batches</h3><p class="muted small">Up to 15 students, so there is time for your questions and your lab.</p></div>
         <div class="card"><h3>Miss a class?</h3><p class="muted small">Every class is recorded and shared the same day. Recordings are yours for life.</p></div>
@@ -23,4 +25,4 @@ import CtaBand from '../components/CtaBand.astro';
   </section>
   <CtaBand />
 </Base>
-<style>.notes { margin-top: 36px; }</style>
+<style>.notes-head { margin-top: 48px; }</style>

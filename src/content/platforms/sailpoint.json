@@ -5,7 +5,7 @@
   "name": "SailPoint",
   "short": "SailPoint",
   "category": "IGA",
-  "vendorNote": "SailPoint is the most widely used identity governance platform in large enterprises.",
+  "vendorNote": "SailPoint is one of the most widely used identity governance platforms in large enterprises. Many job listings still say IdentityNow, the old name for Identity Security Cloud, so the course uses both names.",
   "tagline": "SailPoint Identity Security Cloud and IdentityIQ Training",
   "audience": "For IAM engineers and developers moving into identity governance (IGA).",
   "intro": "Learn SailPoint Identity Security Cloud (formerly IdentityNow) and the essentials of IdentityIQ. You connect sources, build identity profiles and transforms, model roles and access, run certifications and automate joiner, mover and leaver processes.",
@@ -19,7 +19,7 @@
     "Identity Governance Analyst",
     "IAM Consultant"
   ],
-  "certification": "SailPoint Identity Security Cloud and IdentityIQ certifications",
+  "certification": "SailPoint Identity Security and IdentityIQ certifications",
   "trainer": "partner",
   "live": {
     "title": "SailPoint ISC and IdentityIQ: Live Instructor-Led",
@@ -161,11 +161,11 @@
     },
     {
       "q": "What is the refund policy?",
-      "a": "If the course is not right for you, ask for a full refund before your third live class. The full terms are on the refund policy page."
+      "a": "Live batches: ask for a full refund any time before your third live class. Self-paced courses: a full refund within 7 days of purchase, as long as you have completed less than 25% of the course. The full terms are on the refund policy page."
     },
     {
       "q": "Is the certificate an official vendor certification?",
-      "a": "No. You receive a ShivShield certificate of completion. The course also prepares you for the vendor exam named on this page, which you book and pay for with the vendor."
+      "a": "No. You receive a ShivShield certificate of completion. SailPoint's certification exams (Identity Security Administrator, Identity Security Engineer, IdentityIQ Associate and IdentityIQ Engineer) are currently open only to people at SailPoint customers and partners. If that is you, this course covers the hands-on skills they test. If not, it still prepares you for SailPoint interviews and project work. Check eligibility on SailPoint's certification page before you plan around an exam."
     },
     {
       "q": "Do you guarantee a job?",

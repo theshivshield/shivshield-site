@@ -2,8 +2,9 @@
 import Base from '../layouts/Base.astro';
 import TrainerCard from '../components/TrainerCard.astro';
 import CtaBand from '../components/CtaBand.astro';
+import { trainer } from '../data/content';
 ---
-<Base title="About ShivShield" description="ShivShield is an identity security academy and consultancy, founded by a privileged access management practitioner with 11+ years of experience.">
+<Base title="About ShivShield" description={`ShivShield is an identity security academy and consultancy, founded by a privileged access management practitioner with ${trainer.years} years of experience.`}>
   <section class="page-hero">
     <div class="container">
       <span class="eyebrow">About</span>
@@ -17,6 +18,7 @@ import CtaBand from '../components/CtaBand.astro';
     </div>
   </section>
   <section class="section soft">
+    <h2 class="sr-only">Our approach</h2>
     <div class="container grid grid-3">
       <div>
         <h3>Our mission</h3>

@@ -10,7 +10,7 @@ const waits = waitlist.filter((id) => !platform || id === platform);
   <div class="table-wrap">
     <table>
       <thead>
-        <tr><th>Course</th><th>Starts</th><th>Schedule (IST)</th><th>UK / US Eastern</th><th></th></tr>
+        <tr><th>Course</th><th>Starts</th><th>Schedule (IST)</th><th>UK / US Eastern</th><th><span class="sr-only">Free demo</span></th></tr>
       </thead>
       <tbody>
         {rows.map((b) => {
@@ -24,7 +24,7 @@ const waits = waitlist.filter((id) => !platform || id === platform);
                 {convertFromIst(b.start, b.startTime, 'Europe/London')} UK<br />
                 {convertFromIst(b.start, b.startTime, 'America/New_York')} ET
               </td>
-              <td><a class="btn btn-primary" href={`/book-demo?course=${p.id}`}>Book demo</a></td>
+              <td><a class="btn btn-primary" href={`/book-demo?course=${p.id}`}>Book demo<span class="sr-only"> for the {p.name} batch starting {longDate(b.start)}</span></a></td>
             </tr>
           );
         })}
@@ -33,7 +33,7 @@ const waits = waitlist.filter((id) => !platform || id === platform);
   </div>
 )}
 {showWaitlist && waits.length > 0 && (
-  <div class="waits">
+  <div class="waits" id="waitlist">
     {waits.map((id) => {
       const p = platformById(id);
       return (
@@ -42,7 +42,7 @@ const waits = waitlist.filter((id) => !platform || id === platform);
             <strong>{p.name}</strong>
             <p class="muted small">Next batch date is announced when the trainer is confirmed. Join the waitlist for first seats and an early-bird price.</p>
           </div>
-          <a class="btn btn-secondary" href={`/book-demo?course=${p.id}&waitlist=1`}>Join waitlist</a>
+          <a class="btn btn-secondary" href={`/book-demo?course=${p.id}&waitlist=1`}>Join waitlist<span class="sr-only"> for {p.name}</span></a>
         </div>
       );
     })}
@@ -50,6 +50,8 @@ const waits = waitlist.filter((id) => !platform || id === platform);
 )}
 <style>
   td .btn { padding: 9px 14px; font-size: 0.9rem; white-space: nowrap; }
+  /* Keeps the screen-reader-only text inside its button or cell, so it cannot widen the page. */
+  th, .btn { position: relative; }
   .waits { display: grid; gap: 14px; margin-top: 18px; }
   .wait { display: flex; gap: 16px; align-items: center; justify-content: space-between; padding: 18px 22px; }
   .wait p { margin: 4px 0 0; }

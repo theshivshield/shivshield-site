@@ -22,6 +22,10 @@ const resources = (await allResources()).filter((r) => r.data.platform === p.id)
 const interview = resources.find((r) => r.data.kind === 'interview-questions');
 const cheat = resources.find((r) => r.data.kind === 'cheat-sheet');
 const freeModule = `/register?next=${encodeURIComponent(`/learn/${p.id}/1`)}`;
+// After the first mention, the house style drops "(formerly ...)": "Idira (formerly CyberArk)" becomes "Idira".
+const plainName = p.name.replace(/\s*\(formerly[^)]*\)/, '');
+const longTitle = `${p.tagline}: Live and Self-Paced`;
+const pageTitle = `${longTitle.length > 60 ? p.tagline : longTitle} | ShivShield`;
 
 const schema = [
   {
@@ -56,7 +60,7 @@ const schema = [
 ];
 ---
 <Base
-  title={`${p.tagline}: Live and Self-Paced | ShivShield`}
+  title={pageTitle}
   description={`${p.tagline}. ${p.live.hours}-hour live course with labs (${inr(p.live.priceInr)} / ${usd(p.live.priceUsd)}) or self-paced (${inr(p.selfPaced.priceInr)}). Free demo class.`}
   schema={schema}
 >
@@ -97,9 +101,9 @@ const schema = [
       </div>
       <div class="grid grid-3 formats">
         <div class="card format featured">
-          <span class="tag">Most popular</span>
+          <span class="tag">Self-paced course included</span>
           <h3>Live instructor-led</h3>
-          <p class="muted small">{p.live.hours} hours with {p.live.labHours} hours of labs{next ? `. Next batch ${longDate(next.start)}` : ''}</p>
+          <p class="muted small">{p.live.hours} hours with {p.live.labHours} hours of labs{next ? `. Next batch ${longDate(next.start)}${next.provisional ? ' (provisional)' : ''}` : ''}</p>
           <p class="price">{inr(p.live.priceInr)} <small>/ {usd(p.live.priceUsd)}</small></p>
           <p class="small muted">Two instalments or EMI available</p>
           <ul class="check-list small">{p.live.includes.map((i) => <li>{i}</li>)}</ul>
@@ -193,10 +197,10 @@ const schema = [
         <TrainerCard />
       ) : (
         <div class="card">
-          <span class="eyebrow">Your trainer</span>
-          <h3>A certified {p.name} practitioner</h3>
+          <h2 class="eyebrow">Your trainer</h2>
+          <h3>A certified {plainName} practitioner</h3>
           <p class="muted">
-            This course is taught by a partner trainer who implements {p.name} for clients. We name the trainer, with their
+            This course is taught by a partner trainer who implements {plainName} for clients. We name the trainer, with their
             certifications and LinkedIn profile, before the batch opens, and you meet them in the free demo class.
           </p>
         </div>
@@ -215,8 +219,9 @@ const schema = [
         <p>{p.labSetup}</p>
         <h3>Certificate</h3>
         <p class="muted">
-          You receive a ShivShield certificate of completion. The course also prepares you for the {p.certification}, which
-          you book with the vendor. ShivShield is not an official {p.name} training partner.
+          You receive a ShivShield certificate of completion, not a vendor certification. The course also prepares you for
+          the {p.certification}. Vendor exams are booked and paid for with the vendor, under the vendor's own eligibility
+          rules (see the <a href="#faqs">FAQs</a>). ShivShield is not an official {plainName} training partner.
         </p>
       </div>
     </div>

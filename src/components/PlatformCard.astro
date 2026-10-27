@@ -7,7 +7,7 @@ const { platform: p } = Astro.props;
 <a class="card pcard" href={`/${p.slug}`}>
   <div class="top">
     <span class="tag navy">{p.category}</span>
-    {p.trainer === 'alok' ? <span class="tag">Taught by our lead trainer</span> : <span class="tag amber">Waitlist open</span>}
+    {p.trainer === 'alok' ? <span class="tag">Taught by our lead trainer</span> : <span class="tag amber">Live batch: waitlist open</span>}
   </div>
   <h3>{p.name}</h3>
   <p class="muted small">{p.audience}</p>

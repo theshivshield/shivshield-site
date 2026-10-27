@@ -14,8 +14,7 @@
     "Single Sign-On",
     "Adaptive MFA",
     "Lifecycle Management",
-    "Okta Workflows",
-    "Identity Governance"
+    "Okta Workflows"
   ],
   "roles": [
     "Okta Administrator",
@@ -63,7 +62,7 @@
     "Understanding of how web sign-in works helps",
     "No prior Okta experience needed"
   ],
-  "labSetup": "You work in a free Okta Integrator Free Plan org (Okta's free org for development and testing) plus our lab Active Directory. Your laptop needs a browser.",
+  "labSetup": "You work in an Okta Integrator Free Plan org (Okta's free org for building and testing integrations, which replaced the Developer Edition in 2025) plus our lab Active Directory. Your laptop needs a browser.",
   "curriculum": [
     {
       "title": "Identity and access management basics",
@@ -151,11 +150,11 @@
     },
     {
       "q": "What is the refund policy?",
-      "a": "If the course is not right for you, ask for a full refund before your third live class. The full terms are on the refund policy page."
+      "a": "Live batches: ask for a full refund any time before your third live class. Self-paced courses: a full refund within 7 days of purchase, as long as you have completed less than 25% of the course. The full terms are on the refund policy page."
     },
     {
       "q": "Is the certificate an official vendor certification?",
-      "a": "No. You receive a ShivShield certificate of completion. The course also prepares you for the vendor exam named on this page, which you book and pay for with the vendor."
+      "a": "No. You receive a ShivShield certificate of completion. The course also prepares you for the Okta Certified Professional and Okta Certified Administrator exams, which you book and pay for with Okta."
     },
     {
       "q": "Do you guarantee a job?",

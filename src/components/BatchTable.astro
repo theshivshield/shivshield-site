@@ -16,7 +16,7 @@ const waits = waitlist.filter((id) => !platform || id === platform);
         {rows.map((b) => {
           const p = platformById(b.platform);
           return (
-            <tr>
+            <tr data-batch-start={b.start}>
               <td><a href={`/${p.slug}`}><strong>{p.name}</strong></a><br /><span class="muted small">{p.live.hours} hours over about {b.weeks} weeks</span></td>
               <td>{longDate(b.start)}{b.provisional && <><br /><span class="tag amber">Provisional</span></>}</td>
               <td>{b.days}<br />{b.startTime} to {b.endTime}</td>

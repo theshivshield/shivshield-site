@@ -109,7 +109,11 @@ export type Batch = z.infer<typeof batchSchema>;
 
 const batchData = z.object({ batches: z.array(batchSchema), waitlist: z.array(z.string()) }).parse(batchesJson);
 batchData.batches.forEach((b) => platformById(b.platform));
-export const batches = [...batchData.batches].sort((a, b) => a.start.localeCompare(b.start));
+// Batches whose start date has passed are left out at build time (site.js also hides them in the browser between builds).
+const buildDay = new Date().toISOString().slice(0, 10);
+export const batches = [...batchData.batches]
+  .filter((b) => b.start >= buildDay)
+  .sort((a, b) => a.start.localeCompare(b.start));
 export const waitlist = batchData.waitlist;
 
 export const tracks = z

@@ -3,11 +3,15 @@ import type { Platform } from '../data/content';
 import { inr, usd } from '../data/format';
 interface Props { platform: Platform }
 const { platform: p } = Astro.props;
+const MONO: Record<string, string> = { idira: 'Id', beyondtrust: 'BT', sailpoint: 'SP', okta: 'Ok', entra: 'En' };
 ---
-<a class="card pcard" href={`/${p.slug}`}>
-  <div class="top">
-    <span class="tag navy">{p.category}</span>
-    {p.trainer === 'alok' ? <span class="tag">Taught by our lead trainer</span> : <span class="tag amber">Live batch: waitlist open</span>}
+<a class={`card pcard acc-${p.id}`} href={`/${p.slug}`}>
+  <div class="head">
+    <span class="mono" aria-hidden="true">{MONO[p.id] ?? p.short.slice(0, 2)}</span>
+    <div class="top">
+      <span class="tag navy">{p.category}</span>
+      {p.trainer === 'alok' ? <span class="tag">Taught by our lead trainer</span> : <span class="tag amber">Live batch: waitlist open</span>}
+    </div>
   </div>
   <h3>{p.name}</h3>
   <p class="muted small">{p.audience}</p>
@@ -15,11 +19,15 @@ const { platform: p } = Astro.props;
     <div><span class="lbl">Live, {p.live.hours} hrs</span><span class="val">{inr(p.live.priceInr)}</span><span class="alt">{usd(p.live.priceUsd)}</span></div>
     <div><span class="lbl">Self-paced</span><span class="val">{inr(p.selfPaced.priceInr)}</span><span class="alt">{usd(p.selfPaced.priceUsd)}</span></div>
   </div>
-  <span class="more">View course →</span>
+  <span class="more">View course <span aria-hidden="true">→</span></span>
 </a>
 <style>
-  .pcard { display: flex; flex-direction: column; height: 100%; }
-  .top { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .pcard { display: flex; flex-direction: column; height: 100%; position: relative; overflow: hidden; }
+  .pcard::before { content: ''; position: absolute; inset: 0 0 auto; height: 4px; background: var(--acc, var(--teal-600)); opacity: 0.85; }
+  .head { display: flex; gap: 12px; align-items: center; margin-bottom: 16px; }
+  .top { display: flex; gap: 6px; flex-wrap: wrap; }
+  .more { display: inline-flex; gap: 6px; transition: gap 0.2s var(--ease); }
+  .pcard:hover .more { gap: 10px; }
   .prices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: auto 0 14px; padding-top: 14px; border-top: 1px solid var(--line); }
   .prices div { display: grid; }
   .lbl { font-size: 0.78rem; color: var(--ink-soft); font-weight: 600; }

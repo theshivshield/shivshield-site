@@ -7,8 +7,9 @@ const {
   course,
 } = Astro.props;
 ---
-<section class="section dark cta">
-  <div class="container inner">
+<section class="section cta-wrap">
+  <div class="container">
+  <div class="dark cta inner reveal">
     <div>
       <h2>{title}</h2>
       <p class="muted">{text}</p>
@@ -18,9 +19,19 @@ const {
       {site.whatsapp && <a class="btn btn-secondary" href={whatsappLink('Hi ShivShield, I have a question about your courses.')} target="_blank" rel="noopener">Ask on WhatsApp</a>}
     </div>
   </div>
+  </div>
 </section>
 <style>
-  .cta { background: linear-gradient(120deg, var(--navy-800), #0d3b52); }
+  .cta-wrap { padding-top: 0; }
+  .cta {
+    position: relative; overflow: hidden; isolation: isolate; color: #fff;
+    border-radius: 28px; padding: clamp(32px, 5vw, 56px);
+    background: radial-gradient(600px 300px at 100% 0%, rgba(59, 143, 166, 0.45), transparent 60%),
+      linear-gradient(130deg, var(--navy-900), var(--navy-800) 55%, #0d3b52);
+    box-shadow: var(--shadow-lg);
+  }
+  .cta::before { content: ''; position: absolute; inset: 0; z-index: -1; background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px); background-size: 22px 22px; mask-image: linear-gradient(90deg, transparent, #000); -webkit-mask-image: linear-gradient(90deg, transparent, #000); }
+  .cta h2 { color: #fff; }
   .inner { display: flex; gap: 32px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
   .inner > div:first-child { max-width: 640px; }
   .inner p { margin: 0; }

@@ -2,7 +2,7 @@
   "batches": [
     {
       "platform": "idira",
-      "start": "2026-11-09",
+      "start": "2027-01-11",
       "days": "Mon, Wed, Fri",
       "startTime": "20:00",
       "endTime": "22:00",
@@ -12,7 +12,7 @@
     },
     {
       "platform": "idira",
-      "start": "2026-11-14",
+      "start": "2027-01-16",
       "days": "Sat and Sun",
       "startTime": "09:00",
       "endTime": "12:00",
@@ -22,7 +22,7 @@
     },
     {
       "platform": "beyondtrust",
-      "start": "2026-12-05",
+      "start": "2027-02-06",
       "days": "Sat and Sun",
       "startTime": "18:30",
       "endTime": "21:30",

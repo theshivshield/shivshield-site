@@ -19,3 +19,37 @@
     a.classList.add('signed-in');
   });
 })();
+
+// Header shadow once the page scrolls, and a gentle fade-in for sections marked .reveal.
+(function () {
+  var header = document.querySelector('.site-header');
+  if (header) {
+    var onScroll = function () { header.classList.toggle('scrolled', window.scrollY > 8); };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+  }
+
+  var items = document.querySelectorAll('.reveal');
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!items.length || reduce || !('IntersectionObserver' in window)) return;
+  document.documentElement.classList.add('js');
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+  items.forEach(function (el) {
+    // Anything already on screen shows at once, so nothing flickers on load.
+    var r = el.getBoundingClientRect();
+    if (r.top < window.innerHeight) el.classList.add('in');
+    io.observe(el);
+  });
+})();
+
+// Static pages are built ahead of time, so hide a batch row once its start date has passed.
+(function () {
+  var today = new Date().toISOString().slice(0, 10);
+  document.querySelectorAll('[data-batch-start]').forEach(function (row) {
+    if (row.getAttribute('data-batch-start') < today) row.hidden = true;
+  });
+})();

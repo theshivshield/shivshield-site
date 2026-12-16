@@ -83,9 +83,13 @@ const resourceLinks = [
     position: sticky;
     top: 0;
     z-index: 50;
-    background: #fff;
-    border-bottom: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.82);
+    backdrop-filter: saturate(180%) blur(14px);
+    -webkit-backdrop-filter: saturate(180%) blur(14px);
+    border-bottom: 1px solid rgba(221, 227, 236, 0.7);
+    transition: box-shadow 0.25s var(--ease), background 0.25s var(--ease);
   }
+  .site-header.scrolled { background: rgba(255, 255, 255, 0.92); box-shadow: 0 6px 24px -12px rgba(7, 20, 40, 0.25); }
   .bar { display: flex; align-items: center; justify-content: space-between; height: 70px; }
   .brand { text-decoration: none; }
   .nav ul { list-style: none; display: flex; align-items: center; gap: 4px; margin: 0; padding: 0; }
@@ -98,7 +102,9 @@ const resourceLinks = [
     font-size: 0.97rem;
     border-radius: 8px;
   }
-  .nav a:not(.btn):hover, .nav a.active { color: var(--teal-600); }
+  .nav a:not(.btn) { transition: color 0.15s, background 0.15s; }
+  .nav a:not(.btn):hover, .nav a.active { color: var(--teal-600); background: var(--teal-50); }
+  .nav .mega a:not(.btn):hover { background: var(--bg-soft); }
   .nav .cta { margin-left: 6px; }
   .nav .account-link { color: var(--navy-800); font-weight: 700; }
   .nav .account-link.signed-in::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #3ee08f; margin-right: 6px; vertical-align: middle; }
@@ -114,7 +120,7 @@ const resourceLinks = [
     background: #fff;
     border: 1px solid var(--line);
     border-radius: var(--radius);
-    box-shadow: 0 18px 48px rgba(7, 20, 40, 0.16);
+    box-shadow: 0 24px 60px -16px rgba(7, 20, 40, 0.28);
     padding: 22px;
     opacity: 0;
     visibility: hidden;
@@ -154,6 +160,7 @@ const resourceLinks = [
     .nav.open { display: block; }
     .nav ul { flex-direction: column; align-items: stretch; gap: 0; }
     .nav a:not(.btn) { padding: 14px 6px; border-bottom: 1px solid var(--line); border-radius: 0; font-size: 1.05rem; }
+    .nav a:not(.btn):hover, .nav a.active { background: transparent; }
     .mega { position: static; width: auto; opacity: 1; visibility: visible; transform: none; box-shadow: none; border: 0; padding: 4px 0 8px 12px; }
     .mega-cols { grid-template-columns: 1fr; gap: 8px; }
     .nav .mega-link { border-bottom: 0; padding: 8px 6px; }

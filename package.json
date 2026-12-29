@@ -12,14 +12,14 @@
   },
   "dependencies": {
     "@astrojs/cloudflare": "^12.6.12",
-    "@astrojs/sitemap": "3.6.0",
+    "@astrojs/sitemap": "3.7.8",
     "@fontsource-variable/plus-jakarta-sans": "^5.2.8",
     "@fontsource/jetbrains-mono": "^5.2.8",
     "astro": "5.18.2"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^5.20261010.1",
+    "@cloudflare/workers-types": "^5.20261223.1",
     "vitest": "^3.2.4",
-    "wrangler": "^4.140.0"
+    "wrangler": "^4.177.0"
   }
 }
